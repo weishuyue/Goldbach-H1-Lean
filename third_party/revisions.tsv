@@ -1,0 +1,6 @@
+project	repository	revision
+compact	https://github.com/lsernau/grh-lean	72fead102f663d5c7a407964a13dc0cf9d977207
+left	https://github.com/lefttosolve2/open-math-agents	691bc30d77ca1c749fffe7d0c127daec6f23e8a6
+rs	https://github.com/Garald1/RSBounds	82d7a55f02e52cd071cd8ed800cc889a23ad3e61
+schoenfeld	https://github.com/AndrewVSutherland/schoenfeld-rh-lean	0e52d7b1a83fb548f6395546828a923a2e3d9627
+ternary	https://github.com/calr3/ternary-goldbach	192ca57362fa3ee737cd83205cb9ea99526c4553

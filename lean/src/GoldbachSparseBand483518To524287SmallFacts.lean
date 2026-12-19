@@ -1,0 +1,21 @@
+import GoldbachSparseBand483518To524287Row17Checked
+import GoldbachSparseBand483518To524287Row19Checked
+import GoldbachSparseBand483518To524287Row23Checked
+import GoldbachSparseBand483518To524287Row29Checked
+import GoldbachSparseBand483518To524287Row31Checked
+import GoldbachSparseBand483518To524287Row37Checked
+import GoldbachSparseBand483518To524287Row41Checked
+import GoldbachSparseBand483518To524287Row43Checked
+import GoldbachSparseBand483518To524287Row47Checked
+import GoldbachSparseBand483518To524287Row53Checked
+import GoldbachSparseBand483518To524287Row59Checked
+import GoldbachSparseBand483518To524287Row61Checked
+
+namespace GoldbachSparseBand483518To524287
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachCreditTables524287 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem extraRowsOK : ∀e∈extraRows, actual e=true := by
+  exact GoldbachSparseBlocks.consFacts factE17 (GoldbachSparseBlocks.consFacts factE19 (GoldbachSparseBlocks.consFacts factE23 (GoldbachSparseBlocks.consFacts factE29 (GoldbachSparseBlocks.consFacts factE31 (GoldbachSparseBlocks.consFacts factE37 (GoldbachSparseBlocks.consFacts factE41 (GoldbachSparseBlocks.consFacts factE43 (GoldbachSparseBlocks.consFacts factE47 (GoldbachSparseBlocks.consFacts factE53 (GoldbachSparseBlocks.consFacts factE59 (GoldbachSparseBlocks.consFacts factE61 (GoldbachSparseBlocks.nilFacts))))))))))))
+end GoldbachSparseBand483518To524287

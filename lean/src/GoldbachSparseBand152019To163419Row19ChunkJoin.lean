@@ -1,0 +1,47 @@
+import GoldbachSparseBand152019To163419Row19Chunk0
+import GoldbachSparseBand152019To163419Row19Chunk1
+import GoldbachSparseBand152019To163419Row19Chunk2
+import GoldbachSparseBand152019To163419Row19Chunk3
+import GoldbachSparseBand152019To163419Row19Chunk4
+import GoldbachSparseBand152019To163419Row19Chunk5
+import GoldbachSparseBand152019To163419Row19Chunk6
+import GoldbachSparseBand152019To163419Row19Chunk7
+import GoldbachSparseBand152019To163419Row19Chunk8
+import GoldbachSparseBand152019To163419Row19Chunk9
+import GoldbachSparseBand152019To163419Row19Chunk10
+import GoldbachSparseBand152019To163419Row19Chunk11
+import GoldbachSparseBand152019To163419Row19Chunk12
+import GoldbachSparseBand152019To163419Row19Chunk13
+import GoldbachSparseBand152019To163419Row19Chunk14
+import GoldbachSparseBand152019To163419Row19Chunk15
+import GoldbachSparseBand152019To163419Row19Chunk16
+
+namespace GoldbachSparseBand152019To163419
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachSignedTables262143 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem scanE19N0 : scan termE19 0 0 0 = 0 := rfl
+
+theorem scanE19N4301 : scan termE19 4301 0 0 = (-0xf579659000000000938e4b8000000000cb706a3000000000dd31df9000000000ea8df12000000000ed92968000000000745a3810000000007fb3599000000000886ed87000000000b2ba2ed0000000008a6efb7000000000be9c290000000000c17b2c9000000000d04a9f9000000000d32335c00000000063e10fc000000000e0b8df20000000006a9360a0000000006c4129b0000000007565cb900000000076f4e9d000000000a5b7ac50000000007f348ca000000000a824fd2000000000b3c5963000000000c5075c30000000005b9f42c0000000005cc180500000000062d64f30000000006cdee730000000009ac4d4c00000000054f83d5) := by
+  have step0 := blockRow19Chunk0 scanE19N0
+  have step1 := blockRow19Chunk1 step0
+  have step2 := blockRow19Chunk2 step1
+  have step3 := blockRow19Chunk3 step2
+  have step4 := blockRow19Chunk4 step3
+  have step5 := blockRow19Chunk5 step4
+  have step6 := blockRow19Chunk6 step5
+  have step7 := blockRow19Chunk7 step6
+  have step8 := blockRow19Chunk8 step7
+  have step9 := blockRow19Chunk9 step8
+  have step10 := blockRow19Chunk10 step9
+  have step11 := blockRow19Chunk11 step10
+  have step12 := blockRow19Chunk12 step11
+  have step13 := blockRow19Chunk13 step12
+  have step14 := blockRow19Chunk14 step13
+  have step15 := blockRow19Chunk15 step14
+  exact blockRow19Chunk16 step15
+
+theorem factE19 : actual 19=true :=
+  GoldbachSparseBlocks.oddCell_checked (o:=GoldbachSignedTables262143.oracle 152019) (B:=163419) (e:=19) (z:=(-0xf579659000000000938e4b8000000000cb706a3000000000dd31df9000000000ea8df12000000000ed92968000000000745a3810000000007fb3599000000000886ed87000000000b2ba2ed0000000008a6efb7000000000be9c290000000000c17b2c9000000000d04a9f9000000000d32335c00000000063e10fc000000000e0b8df20000000006a9360a0000000006c4129b0000000007565cb900000000076f4e9d000000000a5b7ac50000000007f348ca000000000a824fd2000000000b3c5963000000000c5075c30000000005b9f42c0000000005cc180500000000062d64f30000000006cdee730000000009ac4d4c00000000054f83d5)) scanE19N4301 (by decide +kernel)
+end GoldbachSparseBand152019To163419

@@ -1,0 +1,71 @@
+import GoldbachSparseBand234604To252199Row17Chunk0
+import GoldbachSparseBand234604To252199Row17Chunk1
+import GoldbachSparseBand234604To252199Row17Chunk2
+import GoldbachSparseBand234604To252199Row17Chunk3
+import GoldbachSparseBand234604To252199Row17Chunk4
+import GoldbachSparseBand234604To252199Row17Chunk5
+import GoldbachSparseBand234604To252199Row17Chunk6
+import GoldbachSparseBand234604To252199Row17Chunk7
+import GoldbachSparseBand234604To252199Row17Chunk8
+import GoldbachSparseBand234604To252199Row17Chunk9
+import GoldbachSparseBand234604To252199Row17Chunk10
+import GoldbachSparseBand234604To252199Row17Chunk11
+import GoldbachSparseBand234604To252199Row17Chunk12
+import GoldbachSparseBand234604To252199Row17Chunk13
+import GoldbachSparseBand234604To252199Row17Chunk14
+import GoldbachSparseBand234604To252199Row17Chunk15
+import GoldbachSparseBand234604To252199Row17Chunk16
+import GoldbachSparseBand234604To252199Row17Chunk17
+import GoldbachSparseBand234604To252199Row17Chunk18
+import GoldbachSparseBand234604To252199Row17Chunk19
+import GoldbachSparseBand234604To252199Row17Chunk20
+import GoldbachSparseBand234604To252199Row17Chunk21
+import GoldbachSparseBand234604To252199Row17Chunk22
+import GoldbachSparseBand234604To252199Row17Chunk23
+import GoldbachSparseBand234604To252199Row17Chunk24
+import GoldbachSparseBand234604To252199Row17Chunk25
+import GoldbachSparseBand234604To252199Row17Chunk26
+import GoldbachSparseBand234604To252199Row17Chunk27
+import GoldbachSparseBand234604To252199Row17Chunk28
+
+namespace GoldbachSparseBand234604To252199
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachCreditTables262143 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem scanE17N0 : scan termE17 0 0 0 = 0 := rfl
+
+theorem scanE17N7418 : scan termE17 7418 0 0 = (-0x123d0fe3000000000a97237a000000000ecaef1900000000102e789700000000113326a60000000011713fe700000000084ba2a4000000000922811d0000000009bea565000000000cdf1c480000000009e40bf8000000000dbc2ebe000000000df1acbc000000000f12e5ee000000000f4e3a84000000000723f4aa000000001050e47f00000000079731b90000000007b4bd1800000000085db58900000000087de63f000000000bd9891a0000000009104dc1000000000c099b45000000000cddcd83000000000e291df400000000068a6a370000000006a3173000000000070bf0580000000007c39536000000000b080f510000000006172969) := by
+  have step0 := blockRow17Chunk0 scanE17N0
+  have step1 := blockRow17Chunk1 step0
+  have step2 := blockRow17Chunk2 step1
+  have step3 := blockRow17Chunk3 step2
+  have step4 := blockRow17Chunk4 step3
+  have step5 := blockRow17Chunk5 step4
+  have step6 := blockRow17Chunk6 step5
+  have step7 := blockRow17Chunk7 step6
+  have step8 := blockRow17Chunk8 step7
+  have step9 := blockRow17Chunk9 step8
+  have step10 := blockRow17Chunk10 step9
+  have step11 := blockRow17Chunk11 step10
+  have step12 := blockRow17Chunk12 step11
+  have step13 := blockRow17Chunk13 step12
+  have step14 := blockRow17Chunk14 step13
+  have step15 := blockRow17Chunk15 step14
+  have step16 := blockRow17Chunk16 step15
+  have step17 := blockRow17Chunk17 step16
+  have step18 := blockRow17Chunk18 step17
+  have step19 := blockRow17Chunk19 step18
+  have step20 := blockRow17Chunk20 step19
+  have step21 := blockRow17Chunk21 step20
+  have step22 := blockRow17Chunk22 step21
+  have step23 := blockRow17Chunk23 step22
+  have step24 := blockRow17Chunk24 step23
+  have step25 := blockRow17Chunk25 step24
+  have step26 := blockRow17Chunk26 step25
+  have step27 := blockRow17Chunk27 step26
+  exact blockRow17Chunk28 step27
+
+theorem factE17 : actual 17=true :=
+  GoldbachSparseBlocks.oddCell_checked (o:=GoldbachCreditTables262143.oracle 234604) (B:=252199) (e:=17) (z:=(-0x123d0fe3000000000a97237a000000000ecaef1900000000102e789700000000113326a60000000011713fe700000000084ba2a4000000000922811d0000000009bea565000000000cdf1c480000000009e40bf8000000000dbc2ebe000000000df1acbc000000000f12e5ee000000000f4e3a84000000000723f4aa000000001050e47f00000000079731b90000000007b4bd1800000000085db58900000000087de63f000000000bd9891a0000000009104dc1000000000c099b45000000000cddcd83000000000e291df400000000068a6a370000000006a3173000000000070bf0580000000007c39536000000000b080f510000000006172969)) scanE17N7418 (by decide +kernel)
+end GoldbachSparseBand234604To252199

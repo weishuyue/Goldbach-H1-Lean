@@ -1,0 +1,12 @@
+import GoldbachSparseBand752678To786431Data
+
+namespace GoldbachSparseBand752678To786431
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachCreditTables1048575 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem factE37 : actual 37=true := by
+  have row := GoldbachIncrementalOracle.useClipped (GoldbachCreditTables1048575.oracle 752678) (B:=786431) (e:=37) (by decide) (by decide)
+    (fun d hd => GoldbachBaseWeights1048575Scale1000000000.optional_spec 752678 d (by omega : d≤1048575)) GoldbachRowStep752678To786431E37.clipped
+  exact GoldbachSparseBlocks.oddCell_checked row (by decide +kernel)
+end GoldbachSparseBand752678To786431

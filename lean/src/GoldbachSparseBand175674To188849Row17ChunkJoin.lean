@@ -1,0 +1,57 @@
+import GoldbachSparseBand175674To188849Row17Chunk0
+import GoldbachSparseBand175674To188849Row17Chunk1
+import GoldbachSparseBand175674To188849Row17Chunk2
+import GoldbachSparseBand175674To188849Row17Chunk3
+import GoldbachSparseBand175674To188849Row17Chunk4
+import GoldbachSparseBand175674To188849Row17Chunk5
+import GoldbachSparseBand175674To188849Row17Chunk6
+import GoldbachSparseBand175674To188849Row17Chunk7
+import GoldbachSparseBand175674To188849Row17Chunk8
+import GoldbachSparseBand175674To188849Row17Chunk9
+import GoldbachSparseBand175674To188849Row17Chunk10
+import GoldbachSparseBand175674To188849Row17Chunk11
+import GoldbachSparseBand175674To188849Row17Chunk12
+import GoldbachSparseBand175674To188849Row17Chunk13
+import GoldbachSparseBand175674To188849Row17Chunk14
+import GoldbachSparseBand175674To188849Row17Chunk15
+import GoldbachSparseBand175674To188849Row17Chunk16
+import GoldbachSparseBand175674To188849Row17Chunk17
+import GoldbachSparseBand175674To188849Row17Chunk18
+import GoldbachSparseBand175674To188849Row17Chunk19
+import GoldbachSparseBand175674To188849Row17Chunk20
+import GoldbachSparseBand175674To188849Row17Chunk21
+
+namespace GoldbachSparseBand175674To188849
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachSignedTables262143 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem scanE17N0 : scan termE17 0 0 0 = 0 := rfl
+
+theorem scanE17N5554 : scan termE17 5554 0 0 = (-0x11cf9562000000000a89b7cd000000000e9e870a000000000fed8d4c0000000010ea77b000000000112580b50000000008511ab900000000091a73090000000009b7f129000000000cca44df0000000009e3ed26000000000da70067000000000dda7ade000000000eec2b55000000000f25dfea00000000072914790000000010236d9300000000079fc8770000000007c341b70000000008576ca000000000087faf3f000000000bd4a861000000000913c287000000000c041624000000000cd8af0c000000000e1470c70000000006910e3a0000000006b1147700000000071bccbb0000000007c3ff88000000000b0d5a8f000000000624e3ff) := by
+  have step0 := blockRow17Chunk0 scanE17N0
+  have step1 := blockRow17Chunk1 step0
+  have step2 := blockRow17Chunk2 step1
+  have step3 := blockRow17Chunk3 step2
+  have step4 := blockRow17Chunk4 step3
+  have step5 := blockRow17Chunk5 step4
+  have step6 := blockRow17Chunk6 step5
+  have step7 := blockRow17Chunk7 step6
+  have step8 := blockRow17Chunk8 step7
+  have step9 := blockRow17Chunk9 step8
+  have step10 := blockRow17Chunk10 step9
+  have step11 := blockRow17Chunk11 step10
+  have step12 := blockRow17Chunk12 step11
+  have step13 := blockRow17Chunk13 step12
+  have step14 := blockRow17Chunk14 step13
+  have step15 := blockRow17Chunk15 step14
+  have step16 := blockRow17Chunk16 step15
+  have step17 := blockRow17Chunk17 step16
+  have step18 := blockRow17Chunk18 step17
+  have step19 := blockRow17Chunk19 step18
+  have step20 := blockRow17Chunk20 step19
+  exact blockRow17Chunk21 step20
+
+theorem factE17 : actual 17=true :=
+  GoldbachSparseBlocks.oddCell_checked (o:=GoldbachSignedTables262143.oracle 175674) (B:=188849) (e:=17) (z:=(-0x11cf9562000000000a89b7cd000000000e9e870a000000000fed8d4c0000000010ea77b000000000112580b50000000008511ab900000000091a73090000000009b7f129000000000cca44df0000000009e3ed26000000000da70067000000000dda7ade000000000eec2b55000000000f25dfea00000000072914790000000010236d9300000000079fc8770000000007c341b70000000008576ca000000000087faf3f000000000bd4a861000000000913c287000000000c041624000000000cd8af0c000000000e1470c70000000006910e3a0000000006b1147700000000071bccbb0000000007c3ff88000000000b0d5a8f000000000624e3ff)) scanE17N5554 (by decide +kernel)
+end GoldbachSparseBand175674To188849

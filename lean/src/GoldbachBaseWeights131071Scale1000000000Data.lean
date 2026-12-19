@@ -1,0 +1,16 @@
+import GoldbachBaseWeights131071Scale1000000000Lookup8191
+
+namespace GoldbachBaseWeights131071Scale1000000000
+open GoldbachIntegerWeights GoldbachLossBudget
+set_option maxRecDepth 200000
+set_option maxHeartbeats 25000000
+private def word (j : ℕ) : ℕ := block0_4096 j
+def slot (n : ℕ) := (word (n/32) >>> (45*(n%32))) % 35184372088832
+def base (d : ℕ) : ℤ := Int.ofNat (slot d % 4294967296) - 2147483648
+def ok (d : ℕ) := rawCell 256 1000000000 d (slot d / 4294967296) (GoldbachPairs131071.pair d) (base d)
+
+set_option maxRecDepth 200000
+set_option maxHeartbeats 25000000
+
+theorem prefix0 : ∀ d<0, ok d=true := by intro d hd;omega
+end GoldbachBaseWeights131071Scale1000000000

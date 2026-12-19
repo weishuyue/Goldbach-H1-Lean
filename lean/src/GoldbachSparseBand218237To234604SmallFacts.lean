@@ -1,0 +1,12 @@
+import GoldbachSparseBand218237To234604Row17ChunkJoin
+import GoldbachSparseBand218237To234604Row19ChunkJoin
+import GoldbachSparseBand218237To234604Row23ChunkJoin
+
+namespace GoldbachSparseBand218237To234604
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachSignedTables262143 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem extraRowsOK : ∀e∈extraRows, actual e=true := by
+  exact GoldbachSparseBlocks.consFacts factE17 (GoldbachSparseBlocks.consFacts factE19 (GoldbachSparseBlocks.consFacts factE23 (GoldbachSparseBlocks.nilFacts)))
+end GoldbachSparseBand218237To234604

@@ -1,0 +1,11 @@
+import GoldbachSparseBand908818To976978Data
+
+namespace GoldbachSparseBand908818To976978
+open Finset GoldbachPackedMasks GoldbachMaskCodes GoldbachLaneGuard GoldbachCreditTables1048575 GoldbachCutoff
+set_option maxRecDepth 200000
+set_option maxHeartbeats 100000000
+
+theorem base : multiples 908818 976978 1=cache 1 :=
+  GoldbachIncrementalOracle.useClipped (GoldbachCreditTables1048575.oracle 908818) (B:=976978) (e:=1) (by decide) (by decide)
+    (fun d hd => GoldbachBaseWeights1048575Scale1000000000.optional_spec 908818 d (by omega : d≤1048575)) GoldbachBaseStep908818To976978.clipped
+end GoldbachSparseBand908818To976978

@@ -1,0 +1,16 @@
+import GoldbachDegrees131071Lookup8191
+
+namespace GoldbachDegrees131071
+open ArithmeticFunction GoldbachIntegerWeights GoldbachFactorDegrees
+set_option maxRecDepth 200000
+set_option maxHeartbeats 25000000
+private def word (j : ℕ) : ℕ := block0_4096 j
+def slot (n : ℕ) := (word (n/32) >>> (3*(n%32))) % 8
+def degree := slot
+def ok := GoldbachPrimorialFactors.degreeStep GoldbachPairs131071.factor degree
+
+set_option maxRecDepth 200000
+set_option maxHeartbeats 25000000
+
+theorem prefix0 : ∀ d<0, ok d=true := by intro d hd;omega
+end GoldbachDegrees131071
