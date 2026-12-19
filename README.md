@@ -45,6 +45,14 @@ The [recorded root check](evidence/lean-root.txt) includes the expanded H1 propo
 
 The [upstream root reduction](https://github.com/lefttosolve2/open-math-agents/pull/191335) was merged on 17 December 2026. The platform records the acceptance of each split submission separately. This project makes no claim of full platform acceptance.
 
+## How to cite
+
+For the exact source used in the paper, cite the [archived release](https://github.com/weishuyue/Goldbach-H1-Lean/releases/tag/v0.3.0-rc.1).
+
+> weishuyue (2026). *Goldbach H1 in Lean 4 — a weighted Möbius bound for the short-divisor reduction* (v0.3.0-rc.1) [Software]. Zenodo. [https://doi.org/10.5281/zenodo.25423772](https://doi.org/10.5281/zenodo.25423772)
+
+The [project DOI](https://doi.org/10.5281/zenodo.25423771) covers all versions. The version DOI above identifies the Lean sources and certificates used here. The reading copy on the main branch adds the archive reference to the appendix.
+
 ## Authorship and reuse
 
 Project contact and manuscript author as listed in the manuscript: [weishuyue](mailto:weishuyue@sdu.edu.cn). See [contributions](CONTRIBUTIONS.md) and [citation metadata](CITATION.cff). The [third-party inventory](third_party/README.md) links the upstream sources, licenses, original credits and compatibility edits. Please credit those projects separately.
