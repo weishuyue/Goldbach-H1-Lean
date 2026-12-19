@@ -19,6 +19,8 @@ ENV = dict(os.environ, LEAN_NUM_THREADS="1")
 ENV.pop("LEAN_PATH", None)
 DEFAULTS = ("GoldbachCompactRH", "GoldbachFiniteEndgame")
 OMA = "OMAReductions.R_GoldbachConjecture_goldbach_R2_H2_R1"
+# The original check for this arithmetic certificate peaked at 27,689,376 KiB RSS.
+LARGE = {"GoldbachBand1166"}
 AUDITS = {
     "GoldbachCompactRH": ("riemannHypothesis", "GoldbachCompactRH.card", "ExactGoldbachH1"),
     "GoldbachFiniteEndgame": ("GoldbachFiniteEndgame.through_cutoff", "GoldbachFiniteEndgame.natural"),
@@ -115,7 +117,7 @@ def build(graph, targets, jobs, replay):
         if stamp.exists() and dest.is_file():
             return "cached"
         log = logs / (name + ".log")
-        args = [str(lean), "-j1", "-M18000", "--tstack=400000"]
+        args = [str(lean), "-j1", "-M32000" if name in LARGE else "-M18000", "--tstack=400000"]
         if name.startswith(("Lib.", "New.")) or name in ("Main", "Statements"):
             args.extend(["-DautoImplicit=false", "-DrelaxedAutoImplicit=false",
                          "-DmaxSynthPendingDepth=3", "-DmaxHeartbeats=4000000"])
@@ -151,8 +153,11 @@ def build(graph, targets, jobs, replay):
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         while True:
             for k in order.get_ready():
-                heapq.heappush(ready, (k not in priority, k))
+                heapq.heappush(ready, (0 if k in LARGE else 1 if k in priority else 2, k))
             while ready and len(active) < jobs:
+                # Keep the largest check separate even on parallel builds.
+                if active and (ready[0][1] in LARGE or any(k in LARGE for k in active.values())):
+                    break
                 k = heapq.heappop(ready)[1]
                 active[pool.submit(compile_one, k)] = k
             if not active:

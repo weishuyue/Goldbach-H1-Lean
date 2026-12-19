@@ -1,0 +1,1291 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{needspace}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+            urlcolor=blue!45!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eps}{\varepsilon}
+
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\IfFileExists{repository.tex}{\input{repository.tex}}{}
+\providecommand{\RepositoryLink}{}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  rulecolor=\color{black!25},
+  backgroundcolor=\color{black!2},
+  xleftmargin=1.2em,
+  aboveskip=0.7em,
+  belowskip=0.7em,
+  breaklines=true,
+  showstringspaces=false
+}
+
+\hypersetup{
+  pdftitle={A machine-checked weighted Mobius bound for the short-divisor Goldbach reduction},
+  pdfauthor={weishuyue},
+  pdfsubject={formal verification, analytic number theory},
+  pdfkeywords={Lean 4, Mathlib, Mobius function, Goldbach, explicit estimates}
+}
+
+\title{\bfseries A machine-checked weighted M\"obius bound\\[2pt]
+for the short-divisor Goldbach reduction}
+
+\author{weishuyue\\[2pt]
+\small\href{mailto:weishuyue@sdu.edu.cn}{weishuyue@sdu.edu.cn}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We formalize in Lean~4 a lower bound for a weighted M\"obius sum in a
+short-divisor approach to Goldbach's conjecture. For every even integer
+$n>50{,}000$, set $q(n)=\lfloor n^{1/4}\rfloor$ and
+$D(n)=\lfloor\sqrt{\lfloor n/q(n)\rfloor}\rfloor$. We prove
+\[
+  M_{D(n)}(n)\;=\;-\!\!\sum_{\substack{1\le d\le D(n)\\ \gcd(d,n)=1}}
+  \frac{\mu(d)\log d}{\varphi(d)}\;>\;1 .
+\]
+For $D<2^{20}$ we use finite arithmetic certificates. For larger cutoffs
+a Dirichlet convolution reduces the bound to explicit estimates for
+$\sum_{d\le x}\mu(d)/d$. The proof for $D(n)\le 10^{10}$ uses Mertens and Chebyshev
+certificates and covers every even integer from $50{,}002$ to
+$4.64\times10^{26}$. For the full range we also use a port of an external
+Lean proof of the Riemann hypothesis. The resulting declaration has no
+unproved hypotheses. Lean reports only the axioms of propositional
+extensionality, classical choice and quotient soundness. We describe the
+transfer estimates, the exact integer checks and the scope of the source
+and kernel replays. The result establishes the main-term inequality H1.
+The prime-distribution estimate required by the reduction remains open
+in this approach.
+
+\medskip
+\noindent\textbf{Keywords:} Lean~4, Mathlib, formal verification, M\"obius
+function, Goldbach's conjecture, explicit estimates, analytic number theory.
+
+\medskip
+\noindent\textbf{MSC (2020):} 11P32, 11N37, 11Y35, 68V20, 03B35.
+\end{abstract}
+
+%---------------------------------------------------------------------
+\section{Introduction}
+%---------------------------------------------------------------------
+
+\subsection{The reduction and the role of \texttt{H1}}
+
+Goldbach's conjecture asserts that every even integer $n>2$ is a sum of two
+primes. A standard analytic strategy counts representations with logarithmic
+weights, studying
+\[
+  R(n)=\sum_{\substack{p\le n-2\\ p\ \mathrm{prime}}}\log p\,\Lambda(n-p),
+\]
+where $\Lambda$ is the von Mangoldt function \cite{tenenbaum}. The summand
+vanishes unless $n-p$ is a prime power, so $R(n)$ is the weighted count of
+representations of $n$ as a prime plus a prime power, and it dominates the
+prime--prime contribution $\sum_{p+q=n}\log p\log q$.
+
+The reduction underlying this work \cite{lts,oma} replaces the full
+convolution by a \emph{short-divisor} sum at the cutoff $D\approx n^{3/8}$.
+For $1\le d\le D$ write the restricted Chebyshev sum in the residue class
+$p\equiv n\pmod d$ as
+\[
+  \theta(n;d,n)=\sum_{\substack{p\le n-2\\ p\ \mathrm{prime}\\ \gcd(p,n)=1\\
+  d\mid (n-p)}}\log p .
+\]
+The short-divisor sum combines these values with M\"obius weights,
+\begin{equation}\label{eq:SD}
+  S_D(n)=-\sum_{\substack{1\le d\le D\\ \gcd(d,n)=1}}
+  \mu(d)\log d\;\theta(n;d,n).
+\end{equation}
+The identity $-\sum_{d\mid m}\mu(d)\log d=\Lambda(m)$ gives the link with
+$R(n)$. First restrict $R(n)$ to primes $p$ coprime to $n$, then truncate
+the divisor sum for $\Lambda(n-p)$ at $D$. This yields \eqref{eq:SD}
+because if $p$ is coprime to $n$
+and $d\mid n-p$, then $\gcd(d,n)=\gcd(d,p)=1$.
+
+The reduction splits $S_D(n)$ into a main term $n\,M_D(n)$ and an
+error term over primes in arithmetic progressions. With $\varphi$
+denoting Euler's totient, define
+\begin{equation}\label{eq:MD}
+  M_D(n)=-\sum_{\substack{1\le d\le D\\ \gcd(d,n)=1}}
+  \frac{\mu(d)\log d}{\varphi(d)} .
+\end{equation}
+We denote the weighted discrepancy by
+\begin{equation}\label{eq:E}
+  E_D(n)=\sum_{\substack{1\le d\le D\\ \gcd(d,n)=1}}
+  \mu(d)\log d\left(\theta(n;d,n)-\frac{n}{\varphi(d)}\right),
+\end{equation}
+so that $S_D(n)=nM_D(n)-E_D(n)$.
+
+The two inputs to the reduction are the following bounds.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item[\textbf{H1}] $M_{D(n)}(n)>1$ for every even $n>50{,}000$;
+\item[\textbf{H2}] the Bombieri--Vinogradov type bound
+\[
+  \sum_{\substack{1\le d\le D(n)\\ \gcd(d,n)=1}}|\mu(d)|\log d\,
+  \left|\theta(n;d,n)-\frac{n}{\varphi(d)}\right|\le \frac{n}{5}
+\]
+for every even $n>50{,}000$.
+\end{itemize}
+Together they imply $S_D(n)>n-n/5=4n/5$ at $D=D(n)$. H1 concerns
+the M\"obius function, the totient and the arithmetic of the cutoff. The
+present work establishes H1 and leaves H2 open within this approach.
+
+\subsection{Statement of the formalized result}
+
+\begin{definition}[Cutoff]\label{def:cutoff}
+For $n\ge 1$ let $q(n)=\lfloor n^{1/4}\rfloor$ and
+\[
+  D(n)=\left\lfloor \sqrt{\left\lfloor n/q(n)\right\rfloor}\right\rfloor .
+\]
+In Lean \cite{lean4} this is the term \texttt{Nat.sqrt (n / Nat.sqrt
+(Nat.sqrt n))}, in which the division and all three square roots are integer
+operations. The nested square roots \texttt{Nat.sqrt (Nat.sqrt n)} give
+$q(n)=\lfloor n^{1/4}\rfloor$ by the identity
+$\lfloor\sqrt{\lfloor x\rfloor}\rfloor=\lfloor\sqrt{x}\rfloor$.
+\end{definition}
+
+\begin{lemma}\label{lem:size}
+For every integer $n\ge 16$,
+$\tfrac12 n^{3/8}\le D(n)\le 2n^{3/8}$. More precisely,
+$D(n)=n^{3/8}+O(n^{1/8})$.
+\end{lemma}
+\begin{proof}
+For $n\ge16$ we have $n^{1/4}\ge2$, hence
+$\tfrac12 n^{1/4}\le n^{1/4}-1<q(n)\le n^{1/4}$. Therefore
+$n^{3/4}\le n/q(n)\le 2n^{3/4}$. Using
+$\lfloor\sqrt{\lfloor x\rfloor}\rfloor=\lfloor\sqrt{x}\rfloor$ for $x\ge0$,
+\[
+  D(n)=\left\lfloor\sqrt{n/q(n)}\right\rfloor
+  \ \ge\ \left\lfloor n^{3/8}\right\rfloor
+  \ >\ n^{3/8}-1\ \ge\ \tfrac12 n^{3/8},
+\]
+the last step because $n^{3/8}\ge 2\sqrt2>2$. In the other direction
+$D(n)\le\sqrt{2}\,n^{3/8}\le 2n^{3/8}$. Finally $q(n)=n^{1/4}+O(1)$, so
+$n/q(n)=n^{3/4}\bigl(1+O(n^{-1/4})\bigr)$ and taking square roots gives
+$D(n)=n^{3/8}+O(n^{1/8})$.
+\end{proof}
+
+\begin{theorem}[H1, formalized]\label{thm:H1}
+For every even $n>50{,}000$,
+\[
+  M_{D(n)}(n)=-\sum_{\substack{1\le d\le D(n)\\ \gcd(d,n)=1}}
+  \frac{\mu(d)\log d}{\varphi(d)}>1 .
+\]
+\end{theorem}
+
+Theorem~\ref{thm:H1} is the proposition \texttt{H1} of the Left to Solve problem
+card \texttt{GoldbachConjecture.\allowbreak goldbach.R2.H2.R1.H1} \cite{lts}. The final Lean
+declaration \texttt{GoldbachCompactRH.card} has exactly this statement as its
+type. The formal proof depends on Lean's three standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, and on no
+other axiom.
+
+\subsection{Results}
+
+Throughout, we call an even integer $n>50{,}000$ \emph{eligible}. The paper
+reports results at four logically distinct layers.
+
+\begin{enumerate}[leftmargin=1.7em,itemsep=3pt]
+\item \textbf{An unconditional finite theorem.} For all eligible $n$ with
+$D(n)<2^{20}$, integer certificates indexed by cutoff prove the required
+strict inequality for every admissible small-prime mask.
+\item \textbf{An unconditional analytic range.} Combining the finite branch with
+a convolution transfer and with explicit Mertens and Chebyshev certificates
+gives Theorem~\ref{thm:bounded}, which establishes $M_{D(n)}(n)>1$
+for every eligible $n$ with
+$D(n)\le 10^{10}$, with no appeal to the Riemann hypothesis. An explicit
+endpoint verification shows that $D(n)\le 10^{10}$ holds for every eligible
+$n\le 464{,}158{,}800{,}092{,}831{,}760{,}004{,}641{,}587$.
+\item \textbf{The full theorem.} Write $A(x)=\sum_{d\le x}\mu(d)/d$.
+An explicit estimate for the Chebyshev function extends the bound
+$|A(x)|\le 0.03/\log x$ to all $x\ge11{,}815$. Its proof uses a port of
+the external Lean proof of the Riemann hypothesis \cite{alpoge}.
+The transfer then gives Theorem~\ref{thm:H1}.
+\item \textbf{Verification evidence.} We distinguish the axiom audit and
+replay of compiled Lean declarations from arithmetic checks performed by
+separate programs. We also document a replay failure for an early
+platform submission file.
+\end{enumerate}
+
+\subsection{Scope}\label{sec:notestablished}
+
+Theorem~\ref{thm:H1} establishes one input to a proposed reduction.
+A proof of Goldbach's conjecture along this route would also need further arguments beyond H1 and H2.
+The all-range declaration uses an imported proof of the Riemann
+hypothesis. We describe how we checked the port and where independent
+verification of the upstream source is available in
+Sections~\ref{sec:inputs} and~\ref{sec:verify}.
+
+Section~\ref{sec:setting} reviews the formal reduction and records the
+arithmetic properties of $D(n)$. Section~\ref{sec:arch} outlines the proof
+architecture, which is developed in Sections~\ref{sec:finite}--\ref{sec:inputs}.
+Section~\ref{sec:verify} reports the verification evidence,
+Section~\ref{sec:limits} discusses limitations, and
+Appendices~\ref{app:lean}--\ref{app:commands} list the Lean statements and the
+replay commands.
+
+%---------------------------------------------------------------------
+\section{Setting and the reduction lemma}\label{sec:setting}
+%---------------------------------------------------------------------
+
+Throughout, $\mu$ is the M\"obius function, $\varphi$ Euler's totient, $\Lambda$
+the von Mangoldt function, and $\psi(x)=\sum_{m\le x}\Lambda(m)$. All sums over
+$d$ are over positive integers.
+
+\begin{proposition}[Formalized decomposition]\label{prop:decomp}
+Assume H1 and H2 for all even $n>50{,}000$. Then for every even $n>50{,}000$,
+with $D=D(n)$ and $S_D$ as in \eqref{eq:SD},
+\[
+  S_D(n)>\frac{4n}{5}.
+\]
+\end{proposition}
+\begin{proof}
+Insert $\theta(n;d,n)=\frac{n}{\varphi(d)}+(\theta(n;d,n)-\frac{n}{\varphi(d)})$
+into \eqref{eq:SD}. The first part contributes
+\[
+  -\sum_{d}\mu(d)\log d\cdot\frac{n}{\varphi(d)}=nM_D(n),
+\]
+and the second contributes $-E_D(n)$ with $E_D$ as in \eqref{eq:E}. Hence
+$S_D(n)=nM_D(n)-E_D(n)$. By H1, $nM_D(n)>n$. By the triangle inequality applied
+to \eqref{eq:E}, and by H2,
+\[
+  \left|E_D(n)\right|\le \sum_{d}\left|\mu(d)\right|\log d\,
+  \left|\theta(n;d,n)-\frac{n}{\varphi(d)}\right|\le \frac{n}{5}.
+\]
+Therefore $S_D(n)\ge nM_D(n)-|E_D(n)|>n-n/5=4n/5$.
+\end{proof}
+
+The upstream proof \cite{oma} is the theorem \texttt{main} in the
+namespace \texttt{OMA.R\_\allowbreak GoldbachConjecture\_\allowbreak goldbach\_R2\_H2\_R1}.
+Its conclusion is \texttt{OMA.R\_\allowbreak GoldbachConjecture\_\allowbreak goldbach\_R2.H2}.
+Here the final \texttt{.H2} names the parent goal in the reduction tree.
+The error hypothesis H2 is a different proposition in the longer namespace.
+
+\subsection{The cutoff and its arithmetic}\label{sec:cutoff}
+
+The floor operations matter even at large $n$. At a fourth power $m^4$,
+$q(n)$ jumps from $m-1$ to $m$, so $D(n)$ can decrease.
+In particular, the end of the first interval on which $D(n)<2^{20}$
+differs from the largest integer satisfying this inequality.
+
+To see this, put $T=2^{20}$ and $q=q(n)$. From $D(n)<T$ we get
+$q^4\le n<qT^2$, so $q^3<T^2$. Since
+$10321^3<T^2<10322^3$, the largest possible $q$ is $10321$.
+In fact the set of all positive integers with $D(n)<T$ is
+\[
+ {}[1,10320\,T^2)\ \cup\ [10321^4,10321\,T^2),
+ \qquad\text{restricted to integers.}
+\]
+For $1\le q\le10319$, expanding $(q+1)^4$ gives
+$(q+1)^4\le q(q^3+4q^2+6q+5)\le qT^2$. For $q=10320,10321$,
+direct comparison gives $q^4<qT^2<(q+1)^4$. This proves the claim.
+The first interval ends at $11{,}346{,}959{,}998{,}648{,}319$.
+The last eligible even integer in the second is
+$11{,}348{,}059{,}510{,}276{,}094$. Indexing the certificates by $D$
+covers both intervals without assuming monotonicity in $n$.
+
+%---------------------------------------------------------------------
+\section{Architecture of the proof}\label{sec:arch}
+%---------------------------------------------------------------------
+
+Fix an even $n>50{,}000$ and write $D=D(n)$. The proof of
+Theorem~\ref{thm:H1} splits at $D=2^{20}$.
+
+\begin{enumerate}[leftmargin=1.7em,itemsep=3pt]
+\item \textbf{Finite range} ($D<2^{20}$). Integer certificates for
+intervals of cutoffs give a uniform lower bound for $M_D(n)$.
+\item \textbf{Transfer range} ($D\ge 2^{20}$). A Dirichlet-convolution identity
+expresses $M_D(n)$ as a sum over a multiplicative kernel $h_n$ evaluated against
+the two auxiliary functions
+\[
+  A(x)=\sum_{j\le x}\frac{\mu(j)}{j},\qquad
+  B(x)=\sum_{j\le x}\frac{\mu(j)}{j}\log\frac{x}{j}.
+\]
+The kernel has total mass $H(n)=\sum_{d\ge 1}h_n(d)\ge 1.31$. The bounds
+on $A$, on $|B-1|$ and on weighted absolute sums of $h_n$ make the
+error smaller than $H(n)-1$.
+\item \textbf{Scalar input.} The bound on $A$ is
+\begin{equation}\label{eq:scalar}
+  |A(x)|\le \frac{0.03}{\log x}\qquad (x\ge 11{,}815).
+\end{equation}
+The transfer at a given cutoff uses this estimate only for $x\le D$.
+This allows a finite-range proof without the external Riemann-hypothesis
+development.
+\end{enumerate}
+
+Figure~\ref{fig:checks} illustrates the size of the weighted sum and the scalar input.
+The numerical profiles help explain the choice of constants. The proof
+uses separate certified bounds.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_checks.pdf}
+  \caption{Numerical diagnostics. (a) The sum $M_{D(n)}(n)$ for 260 even
+  integers obtained by rounding logarithmically spaced points from
+  $50{,}002$ to $2\cdot10^{11}$ to the nearest even integer. Each group of
+  ten consecutive samples contributes one step of the lower envelope.
+  (b) Maxima of
+  $|A(x)|\log x$ on the integer grid in 280 logarithmic bins from
+  $11{,}815$ to $10^7$, plotted at the maximizing integers.
+  The dashed lines mark $1$ and $0.03$, respectively.}
+  \label{fig:checks}
+\end{figure}
+
+%---------------------------------------------------------------------
+\section{The finite range}\label{sec:finite}
+%---------------------------------------------------------------------
+
+\subsection{Reduction to small-prime masks}
+
+Because $n$ is even, every $d$ with $\gcd(d,n)=1$ is odd. More generally, let
+$P=2\cdot3\cdot5\cdot7\cdot11\cdot13=30{,}030$ and let $\mathcal S$ be the set of
+its prime factors. Whether $d$ is coprime to the $13$-smooth part of $n$
+depends only on its residue class modulo $P$, equivalently on which primes of
+$\mathcal S$ divide $d$ and which divide $n$. Since $2\mid n$, the factor $2$ is
+fixed, leaving $2^5=32$ possible masks
+\[
+  m=\{\,p\in\{3,5,7,11,13\}: p\mid n\,\}.
+\]
+For this mask, the small-prime test keeps the odd $d$ divisible by
+none of the primes in $m$.
+
+\subsection{Coprimality by M\"obius inversion}
+
+The mask alone does not encode coprimality to the large prime factors of $n$.
+Write $n=n_0 n_1$, where $n_0$ is $13$-smooth and $n_1$ is coprime to $P$. The
+indicator of $\gcd(d,n)=1$ is expanded by M\"obius inversion over squarefree
+products of primes $p\mid n_1$. For $d$ coprime to $n_0$ this gives
+\[
+  \mathbf 1_{\gcd(d,n)=1}
+  =\sum_{\substack{e\mid n_1\\ e\mid d}}\mu(e).
+\]
+Each $e$ contributes a sum over multiples of $e$ weighted by $\mu(e)$.
+Write $r(D)$ for the largest integer with $r(D)^3<(D+1)^2$.
+As in Section~\ref{sec:cutoff}, $q(n)^4\le n<q(n)(D+1)^2$. Hence
+\[
+ n\le N(D):=r(D)(D+1)^2-1.
+\]
+Let $s=2\prod_{p\in m}p$. If $n_1$ has $k$ distinct prime factors,
+$s$ times the product of the first $k$ primes above 13 is at most
+$N(D)$. This gives an explicit upper bound for $k$ at each $(D,m)$.
+
+\subsection{Integer enclosures}
+
+We describe the independent arithmetic check in detail to make the
+rounding direction explicit. It uses a different implementation from the
+Lean certificates. Write $Q=10^{12}$ and $w(d)=-\mu(d)\log d/\varphi(d)$.
+The Python program \texttt{weights.py} produces an integer $\hat w(d)$
+such that
+\[
+             \hat w(d)\le Q w(d).
+\]
+It sets $\hat w(1)=0$ and assigns zero to every nonsquarefree $d$.
+For the remaining terms the program encloses logarithms using
+\[
+ \log\frac{b+a}{b-a}
+ =2\sum_{j\ge0}\frac{(a/b)^{2j+1}}{2j+1},
+ \qquad 0\le a/b\le 1/3.
+\]
+The omitted tail after 20 terms is at most
+$2(1/3)^{41}/(41(1-1/9))<10^{-18}$. With internal scale $10^{18}$
+the lower sum rounds each term down. Adding 21 units gives an upper
+bound. Write $d=2^k t$ with $1\le t<2$ and bracket $t$ on a grid of
+spacing $2^{-15}$. Monotonicity gives lower and upper bounds for
+$\log d=k\log 2+\log t$. The program uses the lower bound when
+$\mu(d)=-1$ and the upper bound when $\mu(d)=1$, then rounds down
+after scaling and dividing by $\varphi(d)$.
+
+For fixed $s$ and $D$ let
+\[
+ C_e=\mu(e)\sum_{\substack{d\le D,\ e\mid d\\(d,s)=1}}\hat w(d)
+ \quad\text{for squarefree }e\text{ coprime to }P .
+\]
+Inclusion--exclusion gives $Q M_D(n)\ge\sum_{e\mid n_1}C_e$, with
+$C_e=0$ for nonsquarefree $e$. Among squarefree products of $j$ large
+primes at most $\binom{k}{j}$ divide $n_1$. Start with $C_1$ and, for
+each $j\ge1$, add the $\binom{k}{j}$ most negative coefficients in
+that group, or all negative entries if fewer exist. Using an upper bound
+for $k$ can only decrease the result. The C++ program \texttt{verify.cc}
+updates these ordered groups as $D$ increases. It uses signed 64-bit
+sums and guards them by bounding $\sum_{d\le D}|\hat w(d)|$ times
+$6325$, an upper bound for the number of divisors of each $d\le10^7$.
+
+For eligible $n$ we have $D\ge\lfloor n^{3/8}\rfloor\ge57$.
+The smallest lower bound from this computation over the tested masks
+and $57\le D\le10^7$ is $1.058463527475$. For these $D$,
+$r(D)\le46415$, so $r(D)(D+1)^2\le46415\cdot10000001^2<2^{63}$.
+
+\subsection{The Lean certificates and coverage}
+
+The formal proof has to verify the rounding rule and the loss from each
+class of divisors inside Lean. One device used in
+\texttt{GoldbachIntegerWeights} is to choose a positive integer $b$
+and compute $\ell=\lfloor\log_2(d^b)\rfloor$ by integer arithmetic.
+Then
+\[
+       (\ell/b)\log 2\le\log d<((\ell+1)/b)\log 2 .
+\]
+Together with directed rational bounds for $\log 2$ this gives a lower
+weight with the appropriate sign. The choice of $b$ and the scale can
+depend on the certificate. A further conservative step can replace a
+nonnegative term by zero.
+
+The formalization can also avoid sorting all the coefficients. Suppose
+$S$ is the unknown set of selected divisors from a finite group $U$,
+$|S|\le a$, and $c_e$ are the integer coefficients for that group.
+For any integer threshold $t\ge0$,
+\[
+       -\sum_{e\in S} c_e \le at+\sum_{e\in U}\max(0,-c_e-t).
+\]
+Indeed each selected term costs at most $t$ plus its positive excess,
+and summing excesses over $U$ gives an upper bound. This is
+\texttt{GoldbachLossBudget.charge\_subset}.
+Taking $a=\binom{k}{j}$ for the group of products of $j$ primes gives
+a check that does not require knowing $n_1$. It suffices to locate the
+indices at which a threshold can be exceeded and bound the remaining
+terms uniformly. For example, for $15{,}000\le D\le16{,}383$ the
+certificate keeps 160 such divisor indices in addition to the base row.
+
+The finite development groups cutoff intervals into successively
+larger ranges. The root declaration
+\texttt{GoldbachFiniteBelow1048576.finite} joins the low cutoffs to the
+remaining intervals, with final cutoff $1{,}048{,}575$. Its statement
+applies to both intervals in Section~\ref{sec:cutoff}. The historical
+platform packaging uses 21 files, including intermediate reductions.
+The arithmetic check above provides a separate comparison over a larger
+range.
+
+The interface to the transfer is the hypothesis
+\texttt{FiniteBelow 1048576}, a function that returns $M_{D(n)}(n)>1$ for every
+eligible $n$ with $D(n)<2^{20}$. This gives the finite case needed in
+the proof of Theorem~\ref{thm:H1}.
+
+%---------------------------------------------------------------------
+\section{The convolution transfer}\label{sec:transfer}
+%---------------------------------------------------------------------
+
+\subsection{Factorization of the target weight}
+
+Define the arithmetic function
+\[
+  a_n(d)=\begin{cases}
+    \mu(d)/\varphi(d), & \gcd(d,n)=1,\\
+    0, & \text{otherwise},
+  \end{cases}
+\]
+so that $M_D(n)=-\sum_{d\le D}a_n(d)\log d$. The function $a_n$ is
+multiplicative. The formalization exhibits a factorization
+\begin{equation}\label{eq:factor}
+  a_n=u*h_n,\qquad u(d)=\frac{\mu(d)}{d},
+\end{equation}
+where $*$ is Dirichlet convolution \cite{tenenbaum,montgomery} and $h_n$ is a
+multiplicative kernel depending on $n$, determined by
+\begin{equation}\label{eq:kernel}
+  h_n=a_n*\iota,\qquad \iota(d)=\frac1d,
+\end{equation}
+so that $h_n(d)=\frac1d\sum_{b\mid d}b\,a_n(b)$. The identity
+\eqref{eq:factor} follows from $u*\iota=\eps$, where the convolution
+identity $\eps$ satisfies $\eps(1)=1$ and $\eps(d)=0$ for $d>1$. Indeed
+\[
+  (u*\iota)(d)=\frac1d\sum_{b\mid d}\mu(b)=\eps(d),
+\]
+since $\sum_{b\mid d}\mu(b)$ vanishes for $d>1$. In Lean the kernel is the
+term \texttt{twist (zeta * scaledTarget n)} and the identity
+\eqref{eq:factor} is \texttt{factorization}.
+
+Concretely, $h_n(d)$ is nonzero for every $d\ge1$ and is given explicitly by
+\[
+  h_n(d)=\frac1d\prod_{p^e\parallel d}\begin{cases}
+    1, & p\mid n,\\[2pt]
+    -\,(p-1)^{-1}, & p\nmid n,
+  \end{cases}
+\]
+which makes the Euler product in Section~\ref{sec:mass} explicit.
+
+\subsection{Reindexing the logarithmic sum}
+
+For an arithmetic function $f$ put
+$A_f(x)=\sum_{j\le x}f(j)$ and
+$B_f(x)=\sum_{j\le x}f(j)\log(x/j)$. For $u=\mu/\mathrm{id}$ these are the
+functions $A$ and $B$ of Section~\ref{sec:arch}. The Lean theorem
+\texttt{mainTerm\_eq\_tsum} gives
+\begin{equation}\label{eq:tsum}
+  M_D(n)=\sum_{k\ge1}h_n(k)\left[
+  B\!\left(\frac{D}{k}\right)-\log D\cdot A\!\left(\frac{D}{k}\right)\right].
+\end{equation}
+Writing $d=jk$ in \eqref{eq:factor} and using
+$\log(D/(kj))-\log D=-\log(jk)$, identity \eqref{eq:tsum} follows by reindexing
+over $k$ and $j\le D/k$. The sum is finite because $A$ and $B$ vanish for
+arguments below $1$. Subtracting the full kernel mass, however, introduces
+an infinite tail.
+
+\subsection{The kernel mass}\label{sec:mass}
+
+We shall need the two kernel moments
+\[
+  H(n)=\sum_{d\ge1}h_n(d),\qquad
+  J(n)=\sum_{d\ge1}|h_n(d)|\sqrt{d}.
+\]
+Both series converge absolutely. From the explicit formula for $h_n$,
+$|h_n(p^e)|=p^{-e}$ for $p\mid n$ and $|h_n(p^e)|=p^{-e}(p-1)^{-1}$ for
+$p\nmid n$, so
+\[
+  J(n)=\prod_{p\mid n}\left(1+\frac{p^{-1/2}}{1-p^{-1/2}}\right)
+  \prod_{p\nmid n}\left(1+\frac{(p-1)^{-1}p^{-1/2}}{1-p^{-1/2}}\right)<\infty,
+\]
+where the first product is finite and the second converges because
+$(p-1)^{-1}p^{-1/2}=O(p^{-3/2})$.
+
+Since $h_n$ is multiplicative, $H(n)$ is an Euler product, and the local factors
+can be read off from the explicit formula. For $p\nmid n$ the factor is
+\[
+  1+\sum_{e\ge1}h_n(p^e)
+  =1-\frac{1}{p-1}\sum_{e\ge1}\frac{1}{p^{e}}
+  =1-\frac{1}{(p-1)^2},
+\]
+while for $p\mid n$ it is
+$1+\sum_{e\ge1}p^{-e}=1+\frac{1}{p-1}=\frac{p}{p-1}$. Hence
+\begin{equation}\label{eq:Hprod}
+  H(n)=\prod_{p\mid n}\frac{p}{p-1}\;\prod_{p\nmid n}
+  \left(1-\frac{1}{(p-1)^2}\right).
+\end{equation}
+For even $n$ the factor at $p=2$ equals $2$, and for odd $p$,
+\[
+  \frac{p}{p-1}-\left(1-\frac{1}{(p-1)^2}\right)
+  =\frac{1}{p-1}+\frac{1}{(p-1)^2}
+  =\frac{p}{(p-1)^2}>0 .
+\]
+Therefore
+\begin{equation}\label{eq:H}
+  H(n)\ \ge\ 2\prod_{p>2}\left(1-\frac1{(p-1)^2}\right)=2C_2\ \ge\ 1.31\qquad(n\ \text{even}),
+\end{equation}
+where $C_2$ is the twin-prime constant. Equality in the first inequality
+holds for powers of two. For the last inequality, let $P_N$ be twice
+the product over odd primes up to $2N+1$. Direct rational computation
+checks $1.31+67/(200N)\le P_N\le1.34$ at $N=19$.
+The loss in passing to $P_{N+1}$ is at most $1.34/(4(N+1)^2)$,
+which is bounded by $67/(200N)-67/(200(N+1))$. Induction and passage
+to the limit prove the claim.
+
+Write $W=\sum_{k\ge1}|h_n(k)|$, $H=H(n)$ and $J=J(n)$.
+A related product comparison gives
+\begin{equation}\label{eq:W}
+       1.31^2 W\le 3.75H,\qquad W\le 10(H-1).
+\end{equation}
+Indeed the local factor of $(2C_2)^2W/H$ at 2 is 4. At odd $p$,
+write $v=(p-1)^{-2}$. The factor is $(1-v)^2$ if $p\mid n$ and
+$1-v^2$ otherwise. Both are at most 1, and at 3 they are at most
+$15/16$. This gives the first bound. The second follows from
+$H\ge1.31$.
+
+\subsection{A uniform convolution estimate}\label{sec:budget}
+
+Fix $D=D(n)\ge 2^{20}$ and assume \eqref{eq:scalar} up to $D$.
+Put $K=49152$. The small-argument tables give
+\begin{align*}
+ \sqrt y\,|A(y)| &\le 0.56 && (4\le y\le K),\\
+ \sqrt y\,|A(y)| &\le\sqrt2,\qquad
+ \sqrt y\,|B(y)-1|\le1 &&(0<y\le K).
+\end{align*}
+Two refinements let us use these estimates with little loss.
+
+\paragraph{Smoothing.}
+For $0<y\le D$ we have
+\begin{equation}\label{eq:B}
+ |B(y)-1|\le y^{-1/2}+0.0035.
+\end{equation}
+For $y\le K$ this is immediate. For $y\ge K$ put
+$S(t)=\sum_{j\le t}(-1)^{j-1}/j$. The identity
+\[
+ (\log 2)(B(y)-1)=
+ \int_1^y A(y/t)(\log 2-S(t))\,\frac{dt}{t}
+\]
+follows by expanding the finite sums. Indeed, convolving
+$\mu(j)/j$ with $(-1)^{j-1}/j$ gives the difference of the point masses
+at 1 and 2, whose logarithmically weighted sum is $\log 2$ for $y\ge2$.
+The alternating-series remainder gives
+$|\log 2-S(t)|\le 2/(3t)$ for $t\ge1$. For instance, with
+$m=\lfloor t\rfloor$, its absolute value is
+$\int_0^1 z^m/(1+z)\,dz\le 1/(2m+1)\le 2/(3t)$,
+using $1+z\ge2\sqrt z$.
+The tables and \eqref{eq:scalar} give the envelope
+$|A(x)|\le0.00281+0.56/\sqrt{x}+1.72/x$ for $0<x\le D$,
+by splitting at 4 and $K$. Integration therefore bounds
+$(\log 2)|B(y)-1|$ by
+\[
+ \frac23\left(0.00281+\frac{1.12}{\sqrt y}
+                       +\frac{1.72\log y}{y}\right).
+\]
+Using $\sqrt y\ge220$ and $(\log y)/\sqrt y\le0.051$ gives
+\eqref{eq:B}, as in \texttt{GoldbachScalarEnvelope.allB\_to}.
+
+\paragraph{Summing the small-argument loss.}
+Set $I(y)=1/\log y$ for $y\ge K$ and zero otherwise. Define
+$c(y)$ to be $1.87$ for $0<y<1$, $0.46$ for $1\le y<2$ and zero
+for $y\ge2$. Then for $0<y\le D$,
+\[
+ |A(y)|\le
+ \frac{0.56+c(y/2)/\sqrt2-c(y)}{\sqrt y}+0.03 I(y).
+\]
+For $y<4$ this follows by inspecting the four intervals cut out by
+$1,2,3$, using $A(y)=0,1,1/2,1/6$, respectively. For larger $y$
+use the small-argument table or \eqref{eq:scalar}.
+Since $n$ is even, $h_n(2k)=h_n(k)/2$.
+On multiplying the correction term for $y=D/k$ by $|h_n(k)|$ and
+summing, its contribution is proportional to
+$\sum_{k\ge1}(P_{2k}-P_k)\le0$, where
+$P_k=|h_n(k)|\sqrt{k}\,c(D/k)\ge0$ and $\sum P_k\le1.87J$.
+
+Suppose now that $\log D\,I(D/r)\le U+V\sqrt r$ for $r\ge1$.
+Writing $\beta=(1+0.56\log D)/\sqrt D$, subtracting $H$ from
+\eqref{eq:tsum} and using the preceding bounds gives
+\begin{equation}\label{eq:budget}
+ |M_D(n)-H|\le J\beta+W(0.0035+0.03U)+0.03 VJ .
+\end{equation}
+This is the estimate in \texttt{GoldbachDyadicMoment.convolutionBoundTo}.
+The cancellation above explains why $0.56$ suffices even though the
+pointwise estimate $\sqrt y\,|A(y)|\le0.56$ fails at $y=1$.
+
+\subsection{The transition window}\label{sec:window}
+
+For $2^{20}\le D\le 1.9\times10^6$ we may take
+$U=14.5/10.7$ and $V=0$, since $\log D\le14.5$ and $\log K>10.7$.
+By \eqref{eq:W} the $W$ term in \eqref{eq:budget} is then at most
+$0.0965H$. To estimate $J\beta$ the formalization divides the
+window into five intervals
+\begin{gather*}
+  {}[1{,}048{,}576,\,1{,}080{,}000],\quad
+  {}[1{,}080{,}000,\,1{,}200{,}000],\quad
+  {}[1{,}200{,}000,\,1{,}430{,}000],\\
+  {}[1{,}430{,}000,\,1{,}750{,}000],\quad
+  {}[1{,}750{,}000,\,1{,}900{,}000],
+\end{gather*}
+and on each interval verifies the two inequalities
+\begin{align*}
+  (D+1)^{4/57}\,\frac{1+0.56\log D}{\sqrt D}&\le 0.0229,\\
+  (D+1)^{4/75}\,\frac{1+0.56\log D}{\sqrt D}&\le 0.0183,
+\end{align*}
+by combining a rational bound for $\log D$ with kernel-checked integer
+inequalities of the form $a^{32}\le 2^k$ for explicit integers $a$ and $k$. This
+is the content of \texttt{GoldbachMomentShape.bounds}.
+
+The Euler-product bounds of \texttt{GoldbachMixedMoments.moments} give
+\begin{align*}
+ J &\le (D+1)^{4/57}\min\{24.5H,\ 8.3H^2,\ 4.35H^3\},\\
+ J &\le (D+1)^{4/75}\,3.35H^4.
+\end{align*}
+Here is how the four constants arise. Consider the normalized moment
+$J/(H^{t+1}n^{1/a})$, with $a=38$ for $t=0,1,2$ and $a=50$ for $t=3$.
+For odd primes define
+\[
+ F_p=\frac{1+1/((p-1)(\sqrt p-1))}{1-1/(p-1)^2},
+ \qquad G_{p,a}=\frac{1+1/\sqrt p}{p^{1/a}},
+ \qquad R_p=\frac{p-2}{p-1}.
+\]
+By the products for $J$ and $H$, the local factor of $J/(H n^{1/a})$
+is $F_p$ if $p\nmid n$, and is bounded by $G_{p,a}$ if $p\mid n$.
+At 2 we always use $G_{2,a}$. Moreover
+$H^{-1}=(2C_2)^{-1}\prod_{p\mid n,\ p>2}R_p$.
+Consequently
+\[
+ \frac{J}{H^{t+1}n^{1/a}}\le
+ \frac{15}{14}\,G_{2,a}
+ \left(\frac{100}{131}\right)^t
+ \prod_{2<p\le1024}\max\{F_p,G_{p,a}R_p^t\},
+\]
+where the product is over primes. To bound the omitted tail,
+$G_{p,a}\le1$ and $F_p\le1+2p^{-3/2}$ for $p>1024$.
+For $b(x)=1-2/\sqrt x$ we have
+$(1+2p^{-3/2})b(p-2)\le b(p)$ by integrating $b'(x)=x^{-3/2}$
+over $[p-2,p]$. Thus the product over all omitted odd primes is at
+most $1/b(1023)\le15/14$. For the finite product the computation
+rounds each root down and each maximum up on a grid of spacing $10^{-6}$.
+Section~\ref{sec:verify} gives the numerical bounds. Finally
+$n^{3/4}\le n/q(n)<(D+1)^2$ gives the exponents $4/57$ and $4/75$.
+
+Put $j=J\beta$. To finish the comparison, use the following bound in
+each indicated range, as in \texttt{GoldbachMixedBudget.positive}.
+\[
+\begin{array}{c|c}
+ \text{range of }H&\text{upper bound for }j\\ \hline
+ {}[1.31,1.65]&0.0183\cdot3.35 H^4\\
+ {}[1.65,1.91]&0.0229\cdot4.35 H^3\\
+ {}[1.91,2.95]&0.0229\cdot8.3 H^2\\
+ {}[2.95,\infty)&0.0229\cdot24.5 H
+\end{array}
+\]
+For each of the first three rows, adding $0.0965H-(H-1)$ to the
+upper bound gives a convex function negative at both endpoints. In
+the last row the resulting function is decreasing and negative at
+$2.95$. Thus $j+0.0965H<H-1$, and \eqref{eq:budget} yields $M_D(n)>1$.
+
+\subsection{Larger cutoffs}\label{sec:large}
+
+For completeness we give the remaining comparisons using the local
+form of the transfer. They apply whenever \eqref{eq:scalar} is known
+through $D$. In addition to the cubic bound above,
+\texttt{GoldbachMiddle.moment\_cutoff} gives
+$J\le38(H-1)(D+1)^{4/57}$. For example, putting $u=1/H$,
+the first three moment bounds amount to bounding
+$J/[H(D+1)^{4/57}]$ by the minimum of $24.5$, $8.3/u$ and
+$4.35/u^2$. This minimum is at most $38(1-u)$ for
+$0<u\le100/131$. Use the constant up to $u=0.35$, the linear
+denominator up to $u=0.6$ and the quadratic denominator thereafter.
+The last comparison uses the minimum of $u^2(1-u)$ at an endpoint
+of $[0.6,100/131]$.
+For $1.9\cdot10^6\le D\le10^9$ use the following constants from
+\texttt{GoldbachLowerCutoff}.
+\[
+\begin{array}{c|rrr}
+ D & L & b & w\\ \hline
+ {}[1{,}900{,}000,2^{21}]&14.6&0.704&0.0971\\
+ {}[2^{21},4\cdot10^6]&15.3&0.675&0.1014\\
+ {}[4\cdot10^6,5\cdot10^6]&15.5&0.533&0.13165\\
+ {}[5\cdot10^6,10^7]&16.2&0.504&0.1362\\
+ {}[10^7,10^9]&21&0.4&0.14
+\end{array}
+\]
+In each row $\log D\le L$, $38(D+1)^{4/57}\beta<b$ and
+$3.75(0.0035+0.03L/10.7)\le1.31^2 w$. The middle expression decreases
+in this range, as one sees by logarithmic differentiation. Taking
+$U=L/10.7$, $V=0$ bounds \eqref{eq:budget} by
+\[
+   \min\{b(H-1),\,b(4.35/38)H^3\}+wH.
+\]
+For $1.31\le H\le1.5$ the cubic alternative is less than $H-1$ by
+convexity and the two endpoint checks. For $H\ge1.5$ use the linear
+alternative and $b+3w<1$.
+
+For $10^9\le D\le10^{12}$, use $L=28$ and $b=0.15$. The second
+bound in \eqref{eq:W} makes the total loss at most
+$[0.15+10(0.0035+0.03\cdot28/10.7)](H-1)<H-1$.
+For $D\ge10^{12}$ split at $r=\sqrt D$. Below this point
+$\log D\, I(D/r)\le2$, and above it $\sqrt r\ge D^{1/4}$.
+Thus $U=2$ and $V=\log D/(10.7D^{1/4})$ suffice.
+The two estimates of \texttt{GoldbachLargeError.large\_losses} are
+\[
+ J\frac{8+1.5\log D}{\sqrt D}\le\frac{H-1}{5},\qquad
+ J\frac{\log D}{2500D^{1/4}}\le\frac{H-1}{50}.
+\]
+They give a total loss of at most
+$[0.4/5+10(0.0035+0.06)+75/(10.7\cdot50)](H-1)<H-1$.
+This completes the transfer from the scalar estimate.
+
+%---------------------------------------------------------------------
+\section{Explicit arithmetic inputs}\label{sec:inputs}
+%---------------------------------------------------------------------
+
+\subsection{Mertens certificates}
+
+Let $M(m)=\sum_{k\le m}\mu(k)$. Building on the RSBounds library \cite{rsbounds},
+the development uses the explicit bound
+\begin{equation}\label{eq:mertens}
+  10^6\,M(m)^2\le 326041\,m\qquad (33\le m\le 10^9),
+\end{equation}
+equivalently $|M(m)|\le 0.571\sqrt m$. We follow the formulation of
+Helfgott and Claude in \texttt{RSBounds.MoebiusInputs} \cite{rsbounds}.
+Since $326041=571^2$, the kernel can check the inequality using integer
+arithmetic. After an initial range, a list of $3{,}816$ endpoint values
+links $3{,}815$ consecutive intervals. The checker verifies the internal
+inequalities as well as the terminal value on each interval. In the local
+build the generator produced 239 groups of certificates, a checker and
+an assembly module. Regenerating the 241 source files reproduced their
+recorded hashes.
+
+\subsection{Chebyshev certificates}
+
+The second finite input is
+\begin{equation}\label{eq:chebyshev}
+  |\psi(x)-x|\le \tfrac45\sqrt x\qquad (1500\le x\le 10^{10}),
+\end{equation}
+proved here for the finite range by a certificate computation using
+RSBounds and arithmetic routines from the ternary Goldbach project
+\cite{rsbounds,ternary}. The original computation used 955 generated
+modules. Joining their endpoint states gives the real-variable bound
+\eqref{eq:chebyshev} in \texttt{GoldbachPsiCompleted.cert}.
+
+\subsection{From the arithmetic inputs to the scalar estimate}
+
+The scalar estimate \eqref{eq:scalar} is a known result of
+Ramar\'e \cite[Cor.~1.4 and the bound immediately following it]{ramare}.
+The Lean argument follows the RSBounds formalization \cite{rsbounds}.
+The essential property for the bounded theorem is locality.
+For $11{,}815\le x<10^9+1$ the proof uses the small-range certificate
+through $600{,}000$ and the Mertens estimate \eqref{eq:mertens} in the
+remaining range. The interval argument in
+\texttt{GoldbachFinitePsiRange.log\_bound} extends the result to
+$x<10^{10}+1$ using five consecutive cells and the finite Chebyshev
+bound. Each cell needs values of $\psi$ only through the certified
+upper limit. The real-variable conclusion follows from the integer
+inequality $|A(m)|\log(m+1)\le0.03$ by taking $m=\lfloor x\rfloor$.
+This also accounts for the open upper endpoints in the argument.
+
+\begin{theorem}[Unconditional bounded range]\label{thm:bounded}
+For every even $n>50{,}000$ with $D(n)\le 10^{10}$ one has $M_{D(n)}(n)>1$.
+Consequently the inequality holds for every even
+$50{,}000<n\le N_0:=464{,}158{,}800{,}092{,}831{,}760{,}004{,}641{,}587$.
+No step in the proof of this theorem depends on the Riemann hypothesis.
+\end{theorem}
+
+\begin{proof}
+If $D(n)<2^{20}$ apply the finite certificate. Otherwise the local
+transfer in Section~\ref{sec:transfer} applies with the preceding scalar
+estimate. To verify the endpoint even across the jumps of $q(n)$, put
+$U=10^{10}$, $r=4{,}641{,}587$ and $q=q(n)$. Integer comparison gives
+\[
+ N_0=(r+1)(U+1)^2-1,\qquad r^3+4r^2+6r+5\le(U+1)^2.
+\]
+For $q\ge r+1$ we have $n\le N_0<q(U+1)^2$. For $q\le r$,
+$n<(q+1)^4\le q(q^3+4q^2+6q+5)\le q(U+1)^2$.
+Either way $D(n)\le U$. The corresponding Lean theorems are
+\texttt{GoldbachFiniteEndgame.through\_cutoff} and
+\texttt{GoldbachFiniteEndgame.natural}.
+\end{proof}
+
+\paragraph{The full range.}
+For $x\ge e^{22}$ we use the large-argument case of Schoenfeld's
+estimate under the Riemann hypothesis \cite{schoenfeld,schlean},
+\[
+ |\psi(x)-x|<\frac{\sqrt x\log^2 x}{8\pi}
+            \le 0.0077629\frac{x}{\log x}.
+\]
+The second comparison follows by checking $(\log x)^3/\sqrt{x}$ at
+$e^{22}$ and using its decrease thereafter.
+The Lean theorem \texttt{GoldbachChebyshevCard.ramare\_of\_psiCert}
+combines this estimate with \eqref{eq:mertens}, \eqref{eq:chebyshev},
+the small-range certificate and two further von Mangoldt weighted-sum
+bounds in RSBounds. It supplies \eqref{eq:scalar} without a cutoff.
+The Riemann hypothesis is
+supplied as an explicit argument \texttt{rh : RiemannHypothesis} to the theorem
+\texttt{GoldbachRHOriginal.card}, whose statement is
+\[
+  \texttt{RiemannHypothesis}\ \longrightarrow\ \texttt{H1}.
+\]
+The final declaration applies this to \texttt{riemannHypothesis}, a theorem
+exported by a port of an upstream Lean development.
+
+\subsection{The ported Riemann-hypothesis development}
+
+We use the compact edition of Levent Alp\"oge's formalization with
+Claude \cite{alpoge}, which includes the generalized Riemann hypothesis
+for Dirichlet $L$-functions. The H1 application uses its exported
+theorem \texttt{riemannHypothesis : RiemannHypothesis} for the Riemann
+zeta function. Sutherland's verification \cite{sutherland} concerns the
+upstream edition. Our port to the toolchain in Table~\ref{tab:versions}
+changes 174 of the 794 Lean modules in the import closure of
+\texttt{Main}. We checked the source hashes before and after applying
+the compatibility patch.
+
+\begin{proof}[Proof of Theorem~\ref{thm:H1}]
+Apply the conditional theorem \texttt{GoldbachRHOriginal.card} to
+the imported proof of the Riemann hypothesis. This yields
+\texttt{GoldbachCompactRH.card}. To see how the two branches fit
+together, use Section~\ref{sec:finite} when
+$D(n)<2^{20}$. For the remaining cutoffs the full scalar estimate
+above supplies the hypothesis of the transfer in
+Section~\ref{sec:transfer}. In both cases $M_{D(n)}(n)>1$.
+\end{proof}
+
+%---------------------------------------------------------------------
+\section{Formal verification}\label{sec:verify}
+%---------------------------------------------------------------------
+
+\subsection{Toolchain and revisions}
+
+Table~\ref{tab:versions} records the environment for the original Lean
+development and the historical platform checks.
+
+\begin{table}[htbp]
+\centering
+\caption{Pinned toolchain and library revisions used for the reported checks.}
+\label{tab:versions}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Component & Revision \\
+\midrule
+Lean \cite{lean4} & \texttt{leanprover/lean4:v4.33.1} \\
+Mathlib \cite{mathlib,mathlibpaper} & \texttt{0df444a360eaa60ab8c11dca51a86af692955474} \\
+Formal conjectures & \texttt{9097e2f90e66d2f6244209cb1c07f7120d17ec53} \\
+Left to Solve checker \cite{oma} & \texttt{23e87db405465498ddc674904f9b2640ded11096} \\
+Compact RH source \cite{alpoge} & \texttt{72fead102f663d5c7a407964a13dc0cf9d977207} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Axiom audit}
+
+Table~\ref{tab:axioms} summarizes the transitive dependencies reported by
+\texttt{\#print axioms}. For each declaration the reported set is
+$\mathcal{A}=\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}$.
+It includes neither \texttt{sorryAx} nor any additional axiom.
+
+\begin{table}[htbp]
+\centering
+\caption{Axiom footprints of the reported declarations.}
+\label{tab:axioms}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Declaration & Role & Axioms \\
+\midrule
+\texttt{riemannHypothesis} & Ported RH proof & $\mathcal{A}$ \\
+\texttt{GoldbachRHOriginal.card} & H1 from RH & $\mathcal{A}$ \\
+\texttt{GoldbachCompactRH.card} & Full H1 & $\mathcal{A}$ \\
+\texttt{GoldbachFiniteEndgame.through\_cutoff} & $D\le 10^{10}$ & $\mathcal{A}$ \\
+\texttt{GoldbachFiniteEndgame.natural} & $n\le N_0$ & $\mathcal{A}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Replays and independent checks}
+
+In the original environment, LeanChecker replayed the modules
+\texttt{New.Main}, \texttt{Main} and \texttt{GoldbachCompactRH}
+against previously built imports. Each invocation exited with status 0.
+
+On 19 December 2026 we also compared the file defining H1 with the
+pinned upstream reduction \cite{oma}. The two files matched byte for
+byte. We recompiled the root with an additional declaration
+\texttt{ExactGoldbachH1}. This declaration has the expanded formula
+of Theorem~\ref{thm:H1} as its type and uses
+\texttt{GoldbachCompactRH.card} directly as its proof term. Lean
+reported the same three axioms. LeanChecker then replayed this newly
+compiled root successfully. These runs reused the compiled imports.
+Appendix~\ref{app:commands} identifies the corresponding records.
+
+Outside Lean, \texttt{weights.py} and \texttt{verify.cc} gave the lower
+bound $1.058463527475$ at $D=591$, $\gcd(n,30030)=2$.
+This is the least of the certified bounds in the independent check,
+which may fall below the least value attained by $M_{D(n)}(n)$.
+For the three rational product bounds using 38th roots over the
+171 odd primes through 1024, a separate exact calculation gave upper
+roundings $24.063325$, $8.276695$ and $4.321187$. The required bounds
+were $24.5$, $8.3$ and $4.35$, respectively. The analogous fourth
+product, using 50th roots, rounded upwards to $3.313090<3.35$.
+
+\paragraph{Numerical illustration.}
+The minimum among the 260 samples in Figure~\ref{fig:checks}(a) was
+approximately $1.29219613$ at $n=164{,}694{,}098$. In panel (b) the
+largest computed integer-grid value was about $0.02949577$ at
+$x=11{,}820$. For real $x$ in $[m,m+1)$, $A(x)=A(m)$, so the
+supremum on that interval is $|A(m)|\log(m+1)$. Comparing these
+one-sided limits and the right endpoint $10^7$ gave an estimated
+supremum of $0.02949604$ on $[11{,}815,10^7]$ as
+$x$ approaches $11{,}821$ from the left. These are floating-point diagnostics. The certified
+real-variable bound is \eqref{eq:scalar}.
+
+\subsection{Platform checks}\label{sec:platform}
+
+An early single-file version of the transfer received a successful
+local checker verdict. In a later replay one attempt reached a memory
+guard of 14,000 MiB. A sequential attempt failed to reduce
+\texttt{decide} on the three rational product comparisons above.
+The independent arithmetic check confirms the inequalities. The reason
+for the kernel reduction failure remains unresolved.
+A segmented version with different source bytes passed a separate
+local check in about 27 minutes, with peak resident memory of about
+11.1\,GiB. Further splitting was needed for the 6\,GiB submission
+limit.
+
+On 17 December 2026 the upstream repository merged the root
+reduction in
+\href{https://github.com/lefttosolve2/open-math-agents/pull/191335}{PR~\#191335}.
+On 19 December the two follow-up submissions
+\href{https://github.com/lefttosolve2/open-math-agents/pull/308227}{\#308227}
+and
+\href{https://github.com/lefttosolve2/open-math-agents/pull/308252}{\#308252}
+were still open. The problem card \cite{lts} continued to report
+\texttt{solved: false}. The merged reduction decomposes H1 into
+subgoals. Platform acceptance of the complete proof was still pending
+at that date.
+
+%---------------------------------------------------------------------
+\section{Discussion and limitations}\label{sec:limits}
+%---------------------------------------------------------------------
+
+\paragraph{Mathematical scope.}
+H1 controls the main term of a short-divisor decomposition. H2 controls
+the error in replacing the restricted prime sums by their expected
+values. The present proof makes no claim about H2 or subsequent steps
+in the Goldbach reduction.
+
+\paragraph{Dependence on external work.}
+The full Lean declaration has no hypothesis left to discharge.
+Its derivation uses an external formalization of RH. Our checks cover
+the specific port and its use in H1 as described above. We make no
+claim to an independent proof of RH. Theorem~\ref{thm:bounded} gives a
+separate range that does not use the port.
+
+\paragraph{Reproducibility.}
+A hash comparison establishes file identity. Replaying a root
+checks its compiled declarations relative to the loaded imports.
+A clean source build must also reconstruct the finite certificates,
+Chebyshev and Mertens computations, analytic estimates and the port
+of the RH development. The root checks in Section~\ref{sec:verify}
+alone cannot certify that a fresh environment reproduces every
+dependency. Appendix~\ref{app:commands} distinguishes the corresponding
+procedures.
+
+\paragraph{Reusable argument.}
+For a multiplicative family $a_n$, convolution with $d\mapsto1/d$
+gives \eqref{eq:tsum} for the associated logarithmic weight.
+To use the same lower-bound argument one needs control of the
+analogue of $H$, of the absolute sums $W,J$, and of the correction
+under doubling. In the present setting the last step depends on
+evenness through $h_n(2k)=h_n(k)/2$.
+
+%---------------------------------------------------------------------
+\section*{Acknowledgements and use of AI}
+
+The problem and parent reduction come from Left to Solve and
+\texttt{@nisbenz} \cite{lts,oma}. We acknowledge the contributions of
+Helfgott and the RSBounds project \cite{rsbounds}, Reams and the
+ternary Goldbach project \cite{ternary}, Sutherland's formalization
+of Schoenfeld's estimate \cite{schlean}, and the compact edition of
+Alp\"oge's proof with Claude \cite{alpoge}. Their work supplies
+external inputs to the present application.
+
+GPT assisted in organizing the initial manuscript. OpenAI Codex assisted
+with revision, the comparison with the Lean sources, numerical checks
+and the preparation of verification materials. The evidence for the
+theorems consists of the formal declarations and their recorded checks.
+
+%---------------------------------------------------------------------
+\appendix
+\section{Lean declarations}\label{app:lean}
+%---------------------------------------------------------------------
+
+The following transcription shows the type of H1 with ASCII names
+for the logical and arithmetic symbols. The reduction imports and
+namespace are omitted.
+
+\begin{lstlisting}
+def H1 : Prop :=
+  forall n : Nat, 50000 < n -> Even n ->
+    (1 : Real) <
+      -(Finset.sum
+          ((Finset.Icc 1 (Nat.sqrt (n / Nat.sqrt (Nat.sqrt n)))).filter
+            (fun d => Nat.Coprime d n))
+          (fun d => (ArithmeticFunction.moebius d : Real) *
+            Real.log (d : Real) / (Nat.totient d : Real)))
+\end{lstlisting}
+
+The all-range root applies the imported theorem directly.
+
+\begin{lstlisting}
+theorem GoldbachCompactRH.card :
+    OMA.R_GoldbachConjecture_goldbach_R2_H2_R1.H1 :=
+  GoldbachRHOriginal.card riemannHypothesis
+\end{lstlisting}
+
+\needspace{9\baselineskip}
+\noindent\begin{minipage}{\linewidth}
+The bounded theorem uses the cutoff bound explicitly.
+\begin{lstlisting}
+theorem GoldbachFiniteEndgame.through_cutoff {n : Nat}
+    (hn : 50000 < n) (he : Even n) (hi : cutoff n <= 10^10) :
+    1 < GoldbachMiddle.mainTerm n := by
+  by_cases small : cutoff n < 1048576
+  . exact GoldbachFiniteBelow1048576.finite n hn he small
+  . exact GoldbachTenBillionVerified.positive hn he (le_of_not_gt small) hi
+\end{lstlisting}
+\end{minipage}
+
+\needspace{9\baselineskip}
+\noindent\begin{minipage}{\linewidth}
+The companion theorem discharges the bound on the cutoff.
+\begin{lstlisting}
+theorem natural {n : Nat}
+    (hn : 50000 < n) (he : Even n)
+    (hi : n <= 464158800092831760004641587) :
+    1 < GoldbachMiddle.mainTerm n := by
+  apply through_cutoff hn he
+  exact GoldbachCutoffEndpoints.upper (r := 4641587) (by omega)
+    (by norm_num; omega) (by decide +kernel)
+\end{lstlisting}
+\end{minipage}
+\section{A guide to the verification materials}\label{app:commands}
+
+\RepositoryLink
+The companion project documents its environment and build procedure
+in \texttt{README.md}. To find the modules for a particular estimate
+and the entry points for replay, see \texttt{docs/PROOF-MAP.md}.
+
+\paragraph{What statement was checked?}
+Compare the expanded statement in Appendix~\ref{app:lean} with the
+pinned reduction \cite{oma}. The file \texttt{evidence/lean-root.txt}
+records the printed H1 definition, the axiom dependencies and the
+root replay. In the original compiled environment the replay command is
+\begin{lstlisting}[language=bash]
+leanchecker -v GoldbachCompactRH
+\end{lstlisting}
+This command requires the prior module build and the correct Lean
+search path. The instructions in the project distinguish the available
+replay procedure from a build of all upstream sources.
+
+\paragraph{How can the sources be checked?}
+Use a fresh copy of the project on Linux with
+Python 3.10 or later and a working Lean toolchain manager. The
+build instructions are in \texttt{lean/README.md}. From the project
+root, the two entry points can be built and replayed as follows.
+\begin{lstlisting}[language=bash]
+(
+  cd lean
+  python3 build.py --verify-only
+  lake exe cache get
+  python3 build.py -j 1 --replay GoldbachCompactRH
+  python3 build.py -j 1 --replay GoldbachFiniteEndgame
+)
+\end{lstlisting}
+The first Python command compares the module inventory, imports and
+source hashes. It does not run Lean. The subsequent builds target
+the full and the bounded results respectively. The driver reuses
+previously built common modules. Both builds are substantial. In
+particular, the original root replay used previously built imports,
+whereas these commands start from the reconstructed project layout.
+The project documentation records which checks have completed.
+
+\paragraph{Can the constants be checked separately?}
+The following commands check the
+cutoff intervals and the four product bounds in exact arithmetic,
+then show a route from the full theorem to the finite branch through
+the import graph.
+\begin{lstlisting}[language=bash]
+python3 checks/check_constants.py
+python3 checks/trace.py GoldbachCompactRH GoldbachFiniteBelow1048576
+\end{lstlisting}
+Compare the first result with \texttt{evidence/constants.txt}.
+The option \texttt{--fractions} prints the exact numerators and
+denominators of the four products. An import path identifies files
+to inspect. It is not a proof-term dependency calculation.
+
+\paragraph{Does the independent arithmetic check reproduce?}
+Run the following in a shell from the project root, using Python~3
+and a C++17 compiler with OpenMP.
+\begin{lstlisting}[language=bash]
+work=$(mktemp -d)
+python3 checks/weights.py 10000000 > "$work/weights.txt"
+g++ -O2 -std=c++17 -fopenmp checks/verify.cc -o "$work/verify"
+OMP_NUM_THREADS=4 "$work/verify" 10000000 "$work/weights.txt"
+\end{lstlisting}
+Compare the numerator, denominator, cutoff and mask with
+\texttt{evidence/finite.txt}. To test only the Lean finite range,
+replace both occurrences of \texttt{10000000} by \texttt{1048575}.
+
+\paragraph{How were the plots obtained?}
+In the same shell, run
+\begin{lstlisting}[language=bash]
+g++ -O2 -std=c++17 checks/profiles.cc -o "$work/profiles"
+(cd "$work" && ./profiles)
+\end{lstlisting}
+Compare the resulting \texttt{samples.csv} and \texttt{envelope.csv}
+with the files of the same names in \texttt{evidence/}, allowing for
+roundoff. The corresponding summary is \texttt{evidence/profiles.txt}.
+The plotting script \texttt{checks/plot.py} reads the stored CSV files
+and uses NumPy and Matplotlib to create \texttt{fig\_checks.pdf}.
+These computations do not enter the Lean proof.
+
+%---------------------------------------------------------------------
+\clearpage
+\begin{thebibliography}{99}
+\raggedright
+\small
+
+\bibitem{lts} Left to Solve.
+\newblock Goldbach H1 problem card.
+\newblock \url{https://lefttosolve.com/p/GoldbachConjecture.goldbach.R2.H2.R1.H1}.
+
+\bibitem{oma} \texttt{@nisbenz}.
+\newblock Main-term / Bombieri--Vinogradov split of the short-divisor Goldbach bound.
+\newblock Left to Solve, \texttt{open-math-agents}.
+\newblock \url{https://github.com/lefttosolve2/open-math-agents/blob/691bc30d77ca1c749fffe7d0c127daec6f23e8a6/reductions/GoldbachConjecture.goldbach.R2.H2.R1.lean}.
+
+\bibitem{alpoge} L.~Alp\"oge with Claude.
+\newblock The Generalized Riemann Hypothesis for Dirichlet $L$-functions, in Lean~4.
+\newblock Compact edition, Anthropic, 2026.
+\newblock \url{https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact}.
+
+\bibitem{sutherland} A.~V.~Sutherland.
+\newblock Verification files for the shorter Lean proof of RH and of GRH for Dirichlet $L$-functions, 2026.
+\newblock \url{https://math.mit.edu/~drew/shortgrh/}.
+
+\bibitem{rsbounds} H.~A.~Helfgott and the RSBounds contributors.
+\newblock Explicit Rosser--Schoenfeld estimates: partial formalization, 2026.
+\newblock \url{https://github.com/Garald1/RSBounds/tree/82d7a55f02e52cd071cd8ed800cc889a23ad3e61}.
+
+\bibitem{ternary} C.~Reams.
+\newblock Ternary Goldbach in Lean~4, 2026.
+\newblock \url{https://github.com/calr3/ternary-goldbach/tree/192ca57362fa3ee737cd83205cb9ea99526c4553}.
+
+\bibitem{schlean} A.~V.~Sutherland.
+\newblock Schoenfeld's bound for $\psi$ is equivalent to the Riemann hypothesis (Lean~4, Mathlib only), 2026.
+\newblock \url{https://github.com/AndrewVSutherland/schoenfeld-rh-lean/tree/0e52d7b1a83fb548f6395546828a923a2e3d9627}.
+
+\bibitem{mathlib} The Mathlib Community.
+\newblock The Lean mathematical library, Lean~4 implementation.
+\newblock \url{https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474}.
+
+\bibitem{mathlibpaper} The Mathlib Community.
+\newblock The Lean mathematical library.
+\newblock In \emph{Proceedings of the 9th ACM SIGPLAN International Conference
+on Certified Programs and Proofs (CPP 2020)}, 2020, 367--381.
+\newblock \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{ramare} O.~Ramar\'e.
+\newblock From explicit estimates for primes to explicit estimates for the M\"obius function.
+\newblock \emph{Acta Arith.} 157 (2013), 365--379.
+\newblock \url{https://doi.org/10.4064/aa157-4-4}.
+
+\bibitem{schoenfeld} L.~Schoenfeld.
+\newblock Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II.
+\newblock \emph{Math. Comp.} 30 (1976), 337--360.
+\newblock \url{https://doi.org/10.1090/S0025-5718-1976-0457374-X}.
+
+\bibitem{tenenbaum} G.~Tenenbaum.
+\newblock \emph{Introduction to Analytic and Probabilistic Number Theory},
+3rd ed., Graduate Studies in Mathematics 163, American Mathematical Society, 2015.
+\newblock \url{https://doi.org/10.1090/gsm/163}.
+\newblock \url{https://doi.org/10.1090/gsm/163}.
+
+\bibitem{montgomery} H.~L.~Montgomery and R.~C.~Vaughan.
+\newblock \emph{Multiplicative Number Theory I: Classical Theory}.
+\newblock Cambridge University Press, 2006.
+\newblock \url{https://doi.org/10.1017/CBO9780511618314}.
+
+\bibitem{lean4} L.~de~Moura and S.~Ullrich.
+\newblock The Lean 4 theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, LNCS 12699, 2021, 625--635.
+\newblock \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+\end{thebibliography}
+
+\end{document}

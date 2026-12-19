@@ -1,0 +1,10 @@
+__pycache__/
+*.olean
+*.olean.*
+*.ilean
+*.aux
+*.out
+*.log
+*.proof
+*.tar.zst
+.venv/

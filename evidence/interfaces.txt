@@ -1,0 +1,75 @@
+Goldbach H1 partial source reconstruction and root replay, 2026-12-19 UTC
+Lean 4.33.1
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+
+The twenty modules containing or depending on the extracted H1 statement
+were compiled from the distribution. Earlier objects supplied the mathematical
+dependencies. Five mathematical objects were recompiled from the distribution
+against older imports to resolve version mismatches. After replacing the two
+sparse table objects, the three top modules were compiled again and the two roots replayed.
+The log below combines those successful runs. It is a root check, not a
+from-source verification of the entire distribution.
+
+SHA-256 of modules.json
+abe0fcbc84cb6175cc9e66c0135da02dbee51095b214812f28423538ec1a03ea
+
+SHA-256 of the five replacement objects
+4068cc2ef3a0e9acaf110d37595a92a0dc3188577a96b2c8e488364b8f77df0f  GoldbachFactorDegrees.olean
+f79840130f46d0668c96b266cb142b08c1e70f57d384b913c38342a558230945  GoldbachWeightSieve.olean
+765a600e6457c6ef1ec5e13d36e899968b1ca89795a2b07aaec9992de16b9f4a  GoldbachSparseOracle.olean
+30d8d5358ffea9bbc1b054274df77f4fd94969814ff6a22adc212acf200e7f2a  GoldbachSparseBand291446To313304Data.olean
+f201dff097624a6a21436d9bd4db650ea47518cb1545f7a04465948d5d7d6ca2  GoldbachSparseBand313304To336801Data.olean
+
+First seventeen modules
+Compiling OMAReductions.R_GoldbachConjecture_goldbach_R2_H2_R1
+Passed OMAReductions.R_GoldbachConjecture_goldbach_R2_H2_R1
+Compiling GoldbachAlpogeChain
+Passed GoldbachAlpogeChain
+Compiling GoldbachRamareCoreCard
+Passed GoldbachRamareCoreCard
+Compiling GoldbachRamareLambdaCard
+Passed GoldbachRamareLambdaCard
+Compiling GoldbachMertensRange
+Passed GoldbachMertensRange
+Compiling GoldbachChebyshevCard
+Passed GoldbachChebyshevCard
+Compiling GoldbachPsiTailSplit
+Passed GoldbachPsiTailSplit
+Compiling GoldbachSchoenfeldRH
+Passed GoldbachSchoenfeldRH
+Compiling GoldbachFiniteCells
+Passed GoldbachFiniteCells
+Compiling GoldbachPsiCheckpoint
+Passed GoldbachPsiCheckpoint
+Compiling GoldbachPsiOnlyCard
+Passed GoldbachPsiOnlyCard
+Compiling GoldbachFinitePsiRange
+Passed GoldbachFinitePsiRange
+Compiling GoldbachDirectRH
+Passed GoldbachDirectRH
+Compiling GoldbachTenBillionVerified
+Passed GoldbachTenBillionVerified
+Compiling GoldbachRHMoebius
+Passed GoldbachRHMoebius
+Compiling GoldbachNaturalBand
+Passed GoldbachNaturalBand
+Compiling GoldbachRHCard1048576
+Passed GoldbachRHCard1048576
+
+Final three modules and two root replays
+Compiling GoldbachFiniteEndgame
+'GoldbachFiniteEndgame.through_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachFiniteEndgame.natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+Passed GoldbachFiniteEndgame
+Compiling GoldbachRHOriginal
+'GoldbachRHOriginal.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+Passed GoldbachRHOriginal
+Compiling GoldbachCompactRH
+'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCompactRH.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExactGoldbachH1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Passed GoldbachCompactRH
+replaying GoldbachCompactRH
+Replayed GoldbachCompactRH
+replaying GoldbachFiniteEndgame
+Replayed GoldbachFiniteEndgame

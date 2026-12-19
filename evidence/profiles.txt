@@ -1,0 +1,3 @@
+260 samples, minimum M = 1.2921961317414671 at n = 164694098
+Integer maximum = 0.029495769763844764 at x = 11820
+Real-interval supremum estimate = 0.029496035857536122 on the interval starting at 11820

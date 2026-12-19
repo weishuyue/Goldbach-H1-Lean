@@ -1,0 +1,13 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCompactRH.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OMA.R_GoldbachConjecture_goldbach_R2_H2_R1.H1 : Prop :=
+∀ (n : ℕ),
+  50000 < n →
+    Even n →
+      1 <
+        -∑ d ∈ Finset.Icc 1 (n / n.sqrt.sqrt).sqrt with d.Coprime n,
+            ↑(ArithmeticFunction.moebius d) * Real.log ↑d / ↑d.totient
+'ExactGoldbachH1' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying GoldbachCompactRH
+leanchecker GoldbachCompactRH exit 0

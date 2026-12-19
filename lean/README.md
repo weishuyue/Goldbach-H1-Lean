@@ -45,8 +45,10 @@ The two closures contain 11,370 and 10,502 modules respectively, with 11,380
 distinct sources in total. A full build can take a long time. Allow substantial
 disk space for the dependencies, certificates and compiled objects. Each
 compiler uses a single thread. Start with one worker and increase `-j` only
-when sufficient RAM is available. The `-M18000` compiler option is a Lean
-memory setting, not an operating-system resource cap.
+when sufficient RAM is available. Lean uses `-M18000` for most files.
+The arithmetic check in `GoldbachBand1166` runs alone with `-M32000`. Its earlier
+successful run peaked at about 26.4 GiB RSS. The Lean memory settings do not
+enforce an operating-system resource cap.
 
 The driver compiles in dependency order and writes objects and logs under
 `.h1/`. It checks the axiom output of the H1 and bounded entry points against
