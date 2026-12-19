@@ -48,3 +48,7 @@ The [upstream root reduction](https://github.com/lefttosolve2/open-math-agents/p
 ## Authorship and reuse
 
 Project contact and manuscript author as listed in the manuscript: [weishuyue](mailto:weishuyue@sdu.edu.cn). See [contributions](CONTRIBUTIONS.md) and [citation metadata](CITATION.cff). The [third-party inventory](third_party/README.md) links the upstream sources, licenses, original credits and compatibility edits. Please credit those projects separately.
+
+## Licenses
+
+The original Lean code, scripts and machine-readable arithmetic certificates are licensed under the [Apache License 2.0](LICENSE). The manuscript and original figure in [paper](paper/) are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). External material retains its own license, notices and attribution. See [third-party sources](third_party/README.md).

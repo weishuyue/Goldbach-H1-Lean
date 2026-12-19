@@ -1,5 +1,7 @@
 """Compare the H1 definition to the exact theorem, optionally retrieving the pinned upstream file."""
 import argparse
+import base64
+import json
 import hashlib
 from pathlib import Path
 import urllib.request
@@ -20,8 +22,14 @@ expected = body(target.read_text(encoding="utf-8"))
 if hashlib.sha256(expected.encode()).hexdigest() != body_sha:
     raise SystemExit("Unexpected local H1 definition")
 if args.upstream:
-    with urllib.request.urlopen(url, timeout=60) as response:
-        content = response.read()
+    try:
+        with urllib.request.urlopen(url, timeout=15) as response:
+            content = response.read()
+    except OSError:
+        blob = ("https://api.github.com/repos/lefttosolve2/open-math-agents/git/blobs/"
+                "234d5d497392d0e7d46494a8ec6ba4b119c61e8d")
+        with urllib.request.urlopen(blob, timeout=30) as response:
+            content = base64.b64decode(json.load(response)["content"])
     if hashlib.sha256(content).hexdigest() != file_sha or body(content.decode()) != expected:
         raise SystemExit("Upstream content or definition mismatch")
     print("Pinned upstream reduction and H1 definition match.")

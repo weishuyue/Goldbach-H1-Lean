@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "Please cite this repository and credit the external formalizations listed in third_party/README.md."
 title: "Goldbach H1 in Lean 4 — a weighted Möbius bound for the short-divisor reduction"
 type: software
+license: Apache-2.0
 authors:
   - name: "weishuyue"
     email: "weishuyue@sdu.edu.cn"
