@@ -1,3 +1,4 @@
+/- Modified for Goldbach H1 and Lean 4.33.1. Use explicit cast and logarithm bounds in the proof of the tail estimate. -/
 /-
 Copyright (c) 2026 Harald Andrés Helfgott. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -749,8 +750,8 @@ theorem tail (h : Inputs) (hc : CellsResult) {n : ℕ} (hn : Dend ≤ n) :
               log_X0_ge.trans (Real.log_le_log (by unfold X0; norm_num)
                 (by exact_mod_cast X0_le_Dmid))
             have h5 : 0 ≤ (Dmid : ℝ) / (Real.log Dmid - 2) :=
-              div_nonneg (by positivity) (by linarith)
-            linarith
+              div_nonneg (Nat.cast_nonneg Dmid) (by linarith only [h4])
+            linarith only [h3, h5]
     have hc1 : C0B * ∑ t ∈ Ico X0 n, 1 / (t : ℝ) ≤ C0B * (2 * L) :=
       mul_le_mul_of_nonneg_left hA1 hC0B
     have hc2 : 0.017 * lam0 * ∑ t ∈ Ico X0 n, 1 / Real.log t ^ 2 ≤

@@ -41,7 +41,7 @@ This is a substantial computation. See [build requirements and the shorter envir
 
 ## Verification status
 
-The [recorded root check](evidence/lean-root.txt) includes the expanded H1 proposition and the axiom reports. We separately recompiled [20 upper-level modules](evidence/interfaces.txt) against the isolated statement and replayed both roots using prebuilt lower dependencies. **A clean rebuild of all 11,380 modules is still in progress.** Replaying the roots alone checks their declarations against the loaded imports. It does not revalidate each imported proof. See the [audit notes](docs/VERIFICATION.md) for scope and limitations.
+The [recorded root check](evidence/lean-root.txt) includes the expanded H1 proposition and the axiom reports. We separately recompiled [20 upper-level modules](evidence/interfaces.txt) against the isolated statement and replayed both roots using prebuilt lower dependencies. A subsequent [local build](docs/VERIFICATION.md#source-reproduction) compiled the project in two stages with a Lean 4.33.1 compatibility fix for `RSBounds.Moebius003.Tail`. Both roots passed `leanchecker` after the fix. The archived v0.3.0-rc.1 omits that fix. Replaying the roots alone checks their declarations against the loaded imports. It does not revalidate each imported proof. See the [audit notes](docs/VERIFICATION.md) for scope and limitations.
 
 The [upstream root reduction](https://github.com/lefttosolve2/open-math-agents/pull/191335) was merged on 17 December 2026. The platform records the acceptance of each split submission separately. This project makes no claim of full platform acceptance.
 
@@ -51,7 +51,7 @@ For the exact source used in the paper, cite the [archived release](https://gith
 
 > weishuyue (2026). *Goldbach H1 in Lean 4 — a weighted Möbius bound for the short-divisor reduction* (v0.3.0-rc.1) [Software]. Zenodo. [https://doi.org/10.5281/zenodo.25423772](https://doi.org/10.5281/zenodo.25423772)
 
-The [project DOI](https://doi.org/10.5281/zenodo.25423771) covers all versions. The version DOI above identifies the Lean sources and certificates used here. The reading copy on the main branch adds the archive reference to the appendix.
+The [project DOI](https://doi.org/10.5281/zenodo.25423771) covers all versions. The version DOI above identifies the sources and certificates in `v0.3.0-rc.1`. For a verification that uses the Lean 4.33.1 fix, also record the Git commit with `git rev-parse HEAD`. The reading copy on the main branch adds the archive reference to the appendix.
 
 ## Authorship and reuse
 

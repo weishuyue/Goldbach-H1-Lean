@@ -37,6 +37,6 @@ with Path(__file__).with_name("sources.tsv").open(encoding="utf-8") as handle:
         counts[change] += 1
 if errors:
     raise SystemExit("Source mismatch: " + ", ".join(sorted(set(errors))))
-if counts != Counter(unchanged=1750, port=194, extract=1):
+if counts != Counter(unchanged=1749, port=195, extract=1):
     raise SystemExit(f"unexpected source counts {counts}")
-print("Verified 1,750 unchanged sources, 194 ports and one H1 extraction.")
+print("Verified 1,749 unchanged sources, 195 ports and one H1 extraction.")

@@ -10378,7 +10378,7 @@
 "RSBounds.Moebius003.Squarefree":{"imports":["RSBounds.Moebius003.Kappa","RSBounds.Moebius003.Abel","RSBounds.Moebius003.LogCert","RSBounds.Moebius003.MofN"],"sha256":"2305700afec2f52ae0f031718c8c508ef1c22f8f3656c688c53c239c20f205b8"},
 "RSBounds.Moebius003.SquarefreeData":{"imports":["RSBounds.Moebius003.Squarefree"],"sha256":"9c8fc6f142b4e69a356e9ffcfa29916e3655b4e2346028cf6e851b8e92af648b"},
 "RSBounds.Moebius003.Step":{"imports":["RSBounds.Moebius003.ElMarraki","RSBounds.Moebius003.Misc"],"sha256":"671bd377a9c71231d4e1e3642dc944d94151aca5d937b3e3516f17572f3c430d"},
-"RSBounds.Moebius003.Tail":{"imports":["RSBounds.Moebius003.TailAux","RSBounds.Moebius003.JSum","RSBounds.Moebius003.Schoenfeld","RSBounds.Moebius003.ElMarraki","RSBounds.Moebius003.Cells"],"sha256":"a46a0aacf3af5ddf52821275ba1ff387d487971eb2ec208151deb021b6d3ca6a"},
+"RSBounds.Moebius003.Tail":{"imports":["RSBounds.Moebius003.TailAux","RSBounds.Moebius003.JSum","RSBounds.Moebius003.Schoenfeld","RSBounds.Moebius003.ElMarraki","RSBounds.Moebius003.Cells"],"sha256":"420febb4a52fcd437863604d91f6c6524121d4849645c426b204c61173cab601"},
 "RSBounds.Moebius003.TailAux":{"imports":["RSBounds.Moebius003.Misc","RSBounds.Moebius003.Weights","RSBounds.Moebius003.CellsDefs"],"sha256":"ec5ede5330df9c26bf47cd91fff3cc8dd43a62b18d2916257d7b04cbc7bd7b01"},
 "RSBounds.Moebius003.Weights":{"imports":["RSBounds.Moebius003.Rho","RSBounds.Moebius003.Abel"],"sha256":"013ec84fa7f5ad6e1dc868254f7d9d103842f60adeaf8526bb4f794d7323a81f"},
 "RSBounds.Moebius003Statement":{"imports":["RSBounds.Schoenfeld1976TargetsExtra","RSBounds.MoebiusInputs","RSBounds.LambdaInputs"],"sha256":"e32a9fde0106dee75ee6db486a86c818e311e706066f94d50c476ccc13468f7d"},

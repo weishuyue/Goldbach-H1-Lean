@@ -41,6 +41,14 @@ python3 build.py -j 1 --replay GoldbachCompactRH
 python3 build.py -j 1 --replay GoldbachFiniteEndgame
 ```
 
+For a fresh check of the full theorem, use a revision containing the
+[Lean 4.33.1 fix](../docs/VERIFICATION.md#source-reproduction) for
+`RSBounds.Moebius003.Tail`. The archived `v0.3.0-rc.1` predates this fix.
+Record the commit with `git rev-parse HEAD`. The `GoldbachCompactRH` command
+checks the full theorem. Look for the axiom report for `ExactGoldbachH1`,
+`leanchecker passed GoldbachCompactRH`, and a zero exit status.
+The `GoldbachFiniteEndgame` command checks a separate bounded result.
+
 The two closures contain 11,370 and 10,502 modules respectively, with 11,380
 distinct sources in total. A full build can take a long time. Allow substantial
 disk space for the dependencies, certificates and compiled objects. Each
@@ -49,6 +57,11 @@ when sufficient RAM is available. Lean uses `-M18000` for most files.
 The arithmetic check in `GoldbachBand1166` runs alone with `-M32000`. Its earlier
 successful run peaked at about 26.4 GiB RSS. The Lean memory settings do not
 enforce an operating-system resource cap.
+
+For a dedicated Linux runner, a suggested starting configuration is 8 CPU
+cores, 64 GiB of RAM, 50 GiB of free SSD space and a 24-hour time budget.
+These are planning estimates. The local two-stage build used four workers
+(`-j 4`) with a 40 GiB memory limit and pinned package caches.
 
 The driver compiles in dependency order and writes objects and logs under
 `.h1/`. It checks the axiom output of the H1 and bounded entry points against
@@ -68,4 +81,4 @@ certificates and fixed dependency snapshots. The archived module layout
 differs in a few places from the original object graph, including extraction of
 the H1 definition and factoring out `GoldbachMainTerm`. The original audit is
 evidence for the original environment. It does not certify a fresh build of
-this entire distribution. A clean rebuild of both entry points is in progress.
+this entire distribution. The [subsequent build record](../docs/VERIFICATION.md#source-reproduction) describes the compatibility fix and the 11,360 unaffected modules reused from the first stage.
